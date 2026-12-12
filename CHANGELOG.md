@@ -2,6 +2,8 @@
 
 # 1.6.0 - WIP
 - Check for support of PHP 8.6
+- Add `proportionConfidenceInterval()` with Wilson score intervals
+- Add exact Clopper–Pearson proportion confidence intervals
 
 ## 1.5.2 - 2026-05-13
 - Adding `kendallTau()` method for Kendall tau-b rank correlation with tie handling

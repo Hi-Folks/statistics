@@ -2179,6 +2179,119 @@ class Stat
     }
 
     /**
+     * Estimate a binomial proportion with a Wilson or exact Clopper–Pearson interval.
+     *
+     * @return array{proportion: float, lower: float, upper: float}
+     * @throws InvalidDataInputException If counts, confidence level, or method are invalid.
+     */
+    public static function proportionConfidenceInterval(
+        int $successes,
+        int $total,
+        float $confidenceLevel = 0.95,
+        string $method = "wilson",
+    ): array {
+        if ($total <= 0 || $successes < 0 || $successes > $total) {
+            throw new InvalidDataInputException("Counts must satisfy 0 <= successes <= total and total > 0.");
+        }
+        if (!is_finite($confidenceLevel) || $confidenceLevel <= 0.0 || $confidenceLevel >= 1.0) {
+            throw new InvalidDataInputException("Confidence level must be finite and between 0 and 1 exclusive.");
+        }
+        if ($method !== "wilson" && $method !== "exact") {
+            throw new InvalidDataInputException("Unknown proportion confidence interval method.");
+        }
+
+        $proportion = $successes / $total;
+        if ($method === "exact") {
+            $tail = (1.0 - $confidenceLevel) / 2.0;
+            $failures = $total - $successes;
+
+            return [
+                "proportion" => $proportion,
+                "lower" => $successes === 0 ? 0.0 : self::inverseRegularizedBeta($tail, $successes, $failures + 1.0),
+                "upper" => $failures === 0
+                    ? 1.0
+                    : 1.0 - self::inverseRegularizedBeta($tail, $failures, $successes + 1.0),
+            ];
+        }
+        $z = -(new NormalDist(0.0, 1.0))->invCdf((1.0 - $confidenceLevel) / 2.0);
+        $zSquared = $z * $z;
+        $denominator = 1.0 + ($zSquared / $total);
+        $center = ($proportion + ($zSquared / (2.0 * $total))) / $denominator;
+        $margin =
+            ($z / $denominator)
+            * sqrt(
+                (($proportion * (1.0 - $proportion)) / $total) + ($zSquared / (4.0 * $total * $total)),
+            );
+
+        return [
+            "proportion" => $proportion,
+            "lower" => $successes === 0 ? 0.0 : max(0.0, $center - $margin),
+            "upper" => $successes === $total ? 1.0 : min(1.0, $center + $margin),
+        ];
+    }
+
+    /** Invert the regularized beta CDF using bisection in the lower tail. */
+    private static function inverseRegularizedBeta(float $probability, float $a, float $b): float
+    {
+        $low = 0.0;
+        $high = 1.0;
+        for ($i = 0; $i < 200; $i++) {
+            $mid = $low + (($high - $low) / 2.0);
+            if ($mid === $low || $mid === $high) {
+                return $mid;
+            }
+            if (self::regularizedBeta($mid, $a, $b) < $probability) {
+                $low = $mid;
+            } else {
+                $high = $mid;
+            }
+        }
+
+        throw new \RuntimeException("Beta quantile did not converge.");
+    }
+
+    /** Regularized incomplete beta function, evaluated with a continued fraction. */
+    private static function regularizedBeta(float $x, float $a, float $b): float
+    {
+        if ($x > (($a + 1.0) / ($a + $b + 2.0))) {
+            return 1.0 - self::regularizedBeta(1.0 - $x, $b, $a);
+        }
+
+        $front = exp(
+            self::logGamma($a + $b) - self::logGamma($a) - self::logGamma($b)
+                + ($a * log($x))
+                + ($b * log1p(-$x)),
+        );
+        $tiny = 1e-300;
+        $c = 1.0;
+        $d = 1.0 - ((($a + $b) * $x) / ($a + 1.0));
+        $d = 1.0 / (abs($d) < $tiny ? $tiny : $d);
+        $fraction = $d;
+
+        for ($m = 1; $m <= 10000; $m++) {
+            $even = ($m * ($b - $m) * $x) / (($a + (2 * $m) - 1) * ($a + (2 * $m)));
+            $d = 1.0 + ($even * $d);
+            $d = 1.0 / (abs($d) < $tiny ? $tiny : $d);
+            $c = 1.0 + ($even / $c);
+            $c = abs($c) < $tiny ? $tiny : $c;
+            $fraction *= $d * $c;
+
+            $odd = -(($a + $m) * ($a + $b + $m) * $x) / (($a + (2 * $m)) * ($a + (2 * $m) + 1));
+            $d = 1.0 + ($odd * $d);
+            $d = 1.0 / (abs($d) < $tiny ? $tiny : $d);
+            $c = 1.0 + ($odd / $c);
+            $c = abs($c) < $tiny ? $tiny : $c;
+            $delta = $d * $c;
+            $fraction *= $delta;
+            if (abs($delta - 1.0) < 1e-14) {
+                return ($front * $fraction) / $a;
+            }
+        }
+
+        throw new \RuntimeException("Incomplete beta function did not converge.");
+    }
+
+    /**
      * Return the confidence interval for the mean using the normal (z) distribution.
      *
      * Computes: mean ± z * (stdev / √n)

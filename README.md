@@ -110,6 +110,7 @@ The various mathematical statistics are listed below:
 | `confidenceInterval()` | confidence interval for the mean using the normal (z) distribution |
 | `proportionConfidenceInterval()` | Wilson or exact Clopper–Pearson confidence interval for a proportion |
 | `proportionTestTwoSample()` | compare two independent proportions with a confidence interval and p-value |
+| `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
 | `tTest()` | one-sample t-test — like z-test but appropriate for small samples where the population standard deviation is unknown |
 | `tTestTwoSample()` | two-sample independent t-test (Welch's) — compares the means of two independent groups without assuming equal variances |
@@ -882,6 +883,34 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### How can we account for a small sample?
+
+A proportion based on very few observations can change dramatically after one
+more outcome. Shrinkage combines the observed proportion with a chosen prior
+proportion. Small samples are pulled more strongly toward the prior; larger
+samples are influenced more by their own observations.
+
+For example, consider two independent groups answering a yes/no question. The
+first has 2 yes answers out of 2; the second has 60 out of 100. Using a prior
+of 50% with a weight equivalent to 20 observations:
+
+```php
+$small = Stat::shrinkProportion(2, 2, priorProportion: 0.5, priorWeight: 20);
+$large = Stat::shrinkProportion(60, 100, priorProportion: 0.5, priorWeight: 20);
+
+// $small ≈ 0.5455 (observed: 100%)
+// $large ≈ 0.5833 (observed: 60%)
+```
+
+The result is `(successes + priorProportion * priorWeight) / (total + priorWeight)`.
+The prior is a proportion between 0 and 1, and its nonnegative weight controls
+how strongly it influences the estimate. A weight of zero returns the observed
+proportion. With no observations and a positive weight, the result is the prior;
+zero observations and zero weight are invalid. The choice of prior and weight
+affects results, so compare reasonable choices and report them. Shrinkage reduces
+the influence of small samples; it does not guarantee a fair ranking or correct
+for biased samples or other differences between groups.
 
 #### How different are two proportions?
 

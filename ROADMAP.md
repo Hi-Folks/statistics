@@ -1,8 +1,8 @@
 # Roadmap: proportions, comparisons, and trustworthy estimates
 
 This roadmap records a proposed extension of the statistics library. It is a
-plan; checked items have been implemented. The next step is to design and
-implement R2 as a separate change.
+plan; checked items have been implemented. The next planned feature is R10,
+shrinkage for small groups, as a separate change.
 
 ## Scope and principles
 
@@ -74,19 +74,19 @@ Stat::proportionTestTwoSample(
 ): array;
 ```
 
-- [ ] Return both proportions, their difference (`A - B`), confidence bounds,
+- [x] Return both proportions, their difference (`A - B`), confidence bounds,
   p-value, and identifiers for the test and interval methods.
-- [ ] Define a pooled two-proportion z-test and a Newcombe/Wilson interval;
+- [x] Define a pooled two-proportion z-test and a Newcombe/Wilson interval;
   provide Fisher's exact test for small counts. Document the two-sided Fisher
   convention, interval/test method mismatch, and whether a one-sided test
   returns a two-sided interval. Do not silently interpret p-values.
-- [ ] Specify behavior for zero variance, empty groups, zero cells, non-finite
+- [x] Specify behavior for zero variance, empty groups, zero cells, non-finite
   inputs, and numerical underflow. Compute small tail probabilities without
   avoidable cancellation or rounding.
-- [ ] Verify 26/201 vs 23/161 (two-sided pooled z-test p ≈ 0.709), 47/144 vs
+- [x] Verify 26/201 vs 23/161 (two-sided pooled z-test p ≈ 0.709), 47/144 vs
   2/218, Fisher table `[[3, 1], [1, 3]]` (two-sided p ≈ 0.485714), swapped
   groups, all alternatives, and independent reference intervals.
-- [ ] Explain independence, small-count limitations, and the difference
+- [x] Explain independence, small-count limitations, and the difference
   between association and causation in the README.
 
 ### 3. R10: shrink proportions for small groups

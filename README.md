@@ -109,6 +109,7 @@ The various mathematical statistics are listed below:
 | `rSquared()` | coefficient of determination (R²) — proportion of variance explained by linear regression |
 | `confidenceInterval()` | confidence interval for the mean using the normal (z) distribution |
 | `proportionConfidenceInterval()` | Wilson or exact Clopper–Pearson confidence interval for a proportion |
+| `proportionTestTwoSample()` | compare two independent proportions with a confidence interval and p-value |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
 | `tTest()` | one-sample t-test — like z-test but appropriate for small samples where the population standard deviation is unknown |
 | `tTestTwoSample()` | two-sample independent t-test (Welch's) — compares the means of two independent groups without assuming equal variances |
@@ -881,6 +882,54 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### How different are two proportions?
+
+Suppose two independent groups answer a yes/no question. In the first group,
+3 of 4 answer yes; in the second, 1 of 4 answer yes. Their observed
+proportions differ by 50 percentage points, but the samples are small:
+
+```php
+use HiFolks\Statistics\Enums\Alternative;
+
+$result = Stat::proportionTestTwoSample(
+    3, 4, 1, 4,
+    alternative: Alternative::TwoSided,
+    method: 'fisher',
+);
+
+// $result['proportionA']   = 0.75
+// $result['proportionB']   = 0.25
+// $result['difference']    = 0.50  (A minus B)
+// $result['lower']         ≈ -0.1355
+// $result['upper']         ≈ 0.7891
+// $result['pValue']        ≈ 0.4857
+// $result['testMethod']    = 'fisher'
+// $result['intervalMethod'] = 'newcombe'
+```
+
+The interval is a 95% Newcombe confidence interval for the difference; pass
+`confidenceLevel: 0.90` for a 90% interval. It is always two-sided, including
+when `Alternative::Greater` or `Alternative::Less` selects a one-sided test.
+Those alternatives ask whether A is greater or less than B, respectively.
+
+The default `z-test` uses a pooled two-proportion z-test and is intended for
+adequately large independent samples. Select `fisher` for Fisher's exact test,
+particularly when counts are small. Fisher conditions on the table margins;
+its two-sided p-value sums probabilities of tables no more likely than the
+observed table. Fisher supports at most one million observations in total. If
+both groups have only successes or only failures, the z-test has zero variance
+and throws `InvalidDataInputException`; Fisher returns a p-value of 1.
+
+The Newcombe interval and Fisher test use different procedures, so their
+conclusions at the same nominal level can differ. A p-value describes how
+inconsistent the observations are with a specified equal-proportions model;
+it is not the probability that a difference is due to chance. A large p-value
+does not prove the proportions equal, and an observed association does not
+establish causation. Both approaches assume independent observations within
+and between groups, with a common success probability within each group.
+Results are not rounded; extremely small probabilities may underflow to zero
+at floating-point limits.
 
 #### Stat::confidenceInterval( array $data, float $confidenceLevel = 0.95, ?int $round = null )
 Return the confidence interval for the mean using the normal (z) distribution.

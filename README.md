@@ -115,6 +115,8 @@ The various mathematical statistics are listed below:
 | `adjustPValues()` | adjust p-values for multiple comparisons |
 | `bootstrapConfidenceInterval()` | percentile bootstrap confidence interval for a statistic |
 | `mannWhitneyU()` | compare values from two independent samples using the Mann–Whitney U test |
+| `cohensH()` | signed effect size for the difference between two proportions |
+| `cramersV()` | strength of association between two categorical variables |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
 | `kaplanMeier()` | estimate a survival table and median from right-censored observations |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
@@ -889,6 +891,37 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### Stat::cohensH() and Stat::cramersV() — How large is an effect?
+
+A p-value alone does not tell you how large a difference or association is.
+Effect sizes help describe its magnitude alongside the data and uncertainty.
+
+**Cohen's h** compares two proportions using a transformation of each one:
+
+```php
+$h = Stat::cohensH(0.30, 0.20); // approximately 0.232
+```
+
+The result is signed: it is positive when the first proportion is larger,
+negative when it is smaller, and zero when they are equal. Both inputs must be
+finite proportions between 0 and 1, inclusive. Cohen's h is not the difference
+in percentage points; interpret it alongside the original proportions.
+
+**Cramér's V** measures the strength of association between two categorical
+variables represented by a table of counts:
+
+```php
+$v = Stat::cramersV([[10, 20], [20, 10]]); // approximately 0.333
+```
+
+V ranges from 0 to 1, with larger values indicating stronger association. It
+does not describe direction or establish causation. This implementation uses
+the uncorrected Pearson chi-square: it applies neither Yates continuity
+correction nor a small-sample bias correction. A small or sparse table can give
+an unstable estimate. The input must be a rectangular list of at least two rows
+and columns of finite, nonnegative counts, with every row and column having a
+positive total. Invalid inputs throw `InvalidDataInputException`.
 
 #### Stat::mannWhitneyU() — Do values in two independent groups tend to differ?
 

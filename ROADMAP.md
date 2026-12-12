@@ -157,7 +157,7 @@ The following APIs are illustrative and should be reviewed before each change.
   `Stat::mannWhitneyU(array $a, array $b, Alternative $alternative = Alternative::TwoSided, string $method = 'auto'): array`.
   Specify exact/asymptotic methods, ties, continuity correction and returned U.
   Explain assumptions needed to interpret the result as a median difference.
-- [ ] **R8: effect sizes.** `Stat::cohensH(float $proportionA, float $proportionB): float`
+- [x] **R8: effect sizes.** `Stat::cohensH(float $proportionA, float $proportionB): float`
   and `Stat::cramersV(array $table): float`. Define validation and any bias
   correction. Document interpretation alongside uncertainty.
 - [ ] **R9: sample size for two proportions.**

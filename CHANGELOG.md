@@ -10,6 +10,7 @@
 - Add Holm, Bonferroni, and Benjamini–Hochberg p-value adjustments
 - Add percentile bootstrap confidence intervals for custom statistics
 - Add the Mann–Whitney U test for independent samples
+- Add Cohen's h and Cramér's V effect sizes
 - Add Kaplan–Meier survival estimates for right-censored observations
 
 ## 1.5.2 - 2026-05-13

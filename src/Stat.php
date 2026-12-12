@@ -3092,6 +3092,79 @@ class Stat
     }
 
     /**
+     * Signed Cohen's h for two proportions, calculated as A minus B.
+     *
+     * @throws InvalidDataInputException If a proportion is non-finite or outside [0, 1].
+     */
+    public static function cohensH(float $proportionA, float $proportionB): float
+    {
+        if (
+            !is_finite($proportionA)
+            || !is_finite($proportionB)
+            || $proportionA < 0.0
+            || $proportionA > 1.0
+            || $proportionB < 0.0
+            || $proportionB > 1.0
+        ) {
+            throw new InvalidDataInputException("Proportions must be finite and between 0 and 1 inclusive.");
+        }
+
+        return 2.0 * (asin(sqrt($proportionA)) - asin(sqrt($proportionB)));
+    }
+
+    /**
+     * Uncorrected Cramér's V for a contingency table of nonnegative counts.
+     *
+     * Uses Pearson's chi-square without Yates continuity or small-sample bias correction.
+     * Every row and column must have a positive total.
+     *
+     * @param array<mixed> $table A rectangular list of at least two rows and columns.
+     * @throws InvalidDataInputException If the table or counts are invalid.
+     */
+    public static function cramersV(array $table): float
+    {
+        if (
+            !array_is_list($table)
+            || count($table) < 2
+            || !is_array($table[0])
+            || !array_is_list($table[0])
+            || count($table[0]) < 2
+        ) {
+            throw new InvalidDataInputException(
+                "Cramér's V requires a rectangular table with at least two rows and columns.",
+            );
+        }
+        $columns = count($table[0]);
+        $total = 0.0;
+        foreach ($table as $row) {
+            if (!is_array($row) || !array_is_list($row) || count($row) !== $columns) {
+                throw new InvalidDataInputException(
+                    "Cramér's V requires a rectangular table with at least two rows and columns.",
+                );
+            }
+            foreach ($row as $value) {
+                if (!is_int($value) && !is_float($value) || !is_finite($value) || $value < 0) {
+                    throw new InvalidDataInputException("Table counts must be finite nonnegative numbers.");
+                }
+                $total += $value;
+            }
+        }
+        if (!is_finite($total) || $total <= 0.0) {
+            throw new InvalidDataInputException("Table counts must have a finite positive total.");
+        }
+
+        // Scaling before computing chi-square avoids overflow in expected counts;
+        // chi-square on scaled counts equals the original chi-square divided by total.
+        $scaled = [];
+        foreach ($table as $row) {
+            $scaled[] = array_map(static fn($value): float => $value / $total, $row);
+        }
+        $chiSquaredPerObservation = self::chiSquaredIndependence($scaled)["chiSquared"];
+
+        return sqrt($chiSquaredPerObservation / min(count($table) - 1, $columns - 1));
+    }
+
+    /**
      * Perform a chi-squared goodness-of-fit test.
      *
      * Tests whether observed category counts differ from expected counts.

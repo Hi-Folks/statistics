@@ -114,6 +114,7 @@ The various mathematical statistics are listed below:
 | `proportionOddsRatio()` | compare two proportions as an odds ratio with a confidence interval |
 | `adjustPValues()` | adjust p-values for multiple comparisons |
 | `bootstrapConfidenceInterval()` | percentile bootstrap confidence interval for a statistic |
+| `mannWhitneyU()` | compare values from two independent samples using the Mann–Whitney U test |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
 | `kaplanMeier()` | estimate a survival table and median from right-censored observations |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
@@ -834,7 +835,7 @@ $logY = array_map(fn($v) => log($v), $y);
 $r2 = Stat::rSquared($x, $logY);
 ```
 
-#### What range is plausible for a proportion?
+#### Stat::proportionConfidenceInterval() — What range is plausible for a proportion?
 
 A proportion tells you how often an outcome occurred, such as the fraction of
 survey respondents who answered yes. A confidence interval shows how uncertain
@@ -889,7 +890,48 @@ Floating-point calculations remain approximate, including for the exact method.
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
 
-#### How uncertain is an estimated median or another statistic?
+#### Stat::mannWhitneyU() — Do values in two independent groups tend to differ?
+
+The Mann–Whitney U test compares the ordering of values from two independent
+groups. It can be useful for skewed measurements because it does not require
+the observations to follow a normal distribution.
+
+For example, compare two groups of measurements:
+
+```php
+$result = Stat::mannWhitneyU([1, 2, 3], [4, 5, 6]);
+
+// $result['uStatistic'] = 0.0 (the U statistic for the first group)
+// $result['pValue'] = 0.1
+// $result['method'] = 'exact'
+```
+
+The p-value describes how unusual the observed ordering would be under a
+model where both groups have the same distribution. It is not the probability
+that the groups are equal or that the result happened by chance. A large
+p-value does not prove that the groups are the same. The test is not generally
+a test of medians: interpreting it as a difference in location or medians
+requires additional assumptions about the distributions' shapes.
+
+By default, the test asks a two-sided question. Pass
+`alternative: Alternative::Less` or `Alternative::Greater` for a one-sided
+question about the first group relative to the second. The observations must
+be independent within and between groups; for paired observations, use a
+method designed for paired data.
+
+`method: 'auto'` uses the exact calculation if there are no ties, at least one
+group has at most 8 observations, and there are at most 40 observations in
+total. It otherwise uses `asymptotic`, a normal approximation with a tie
+correction and a continuity correction of 0.5. You can explicitly select
+`asymptotic` or `exact`; exact rejects ties and more than 40 observations.
+Small samples with ties can have an inaccurate asymptotic p-value. If all
+observations are tied, the asymptotic method returns a p-value of 1.
+
+Both groups must be nonempty and contain only finite numbers. Invalid inputs or
+methods throw `InvalidDataInputException`. Results are not rounded; extremely
+small p-values can underflow to zero at floating-point limits.
+
+#### Stat::bootstrapConfidenceInterval() — How uncertain is an estimated median or another statistic?
 
 A bootstrap interval estimates uncertainty by repeatedly drawing new samples
 from the observations you already have, **with replacement**. It calculates the
@@ -933,7 +975,7 @@ Repeated or constant values can produce a zero-width interval; this does not
 prove there is no uncertainty. Results also vary with the random draws and the
 number of resamples.
 
-#### How should I interpret several statistical tests together?
+#### Stat::adjustPValues() — How should I interpret several statistical tests together?
 
 When you perform several tests, some can appear significant by chance. Adjusting
 the p-values helps account for the fact that you are considering them as a
@@ -967,7 +1009,7 @@ those keys and their order. Each p-value must be a finite number between 0 and
 1, inclusive; an empty input returns an empty array. Invalid values or an
 unknown method throw `InvalidDataInputException`.
 
-#### How do two proportions compare as a ratio?
+#### Stat::proportionRiskRatio() and Stat::proportionOddsRatio() — How do two proportions compare as a ratio?
 
 Suppose 30 out of 100 observations in group A have an outcome, compared with
 20 out of 100 in group B. The **risk ratio** is 1.5: the observed proportion in
@@ -1007,7 +1049,7 @@ Both groups require positive totals and success counts between zero and their
 totals. Confidence levels must be between `1e-12` and `1 - 1e-12`, inclusive;
 invalid inputs throw `InvalidDataInputException`.
 
-#### How can we account for a small sample?
+#### Stat::shrinkProportion() — How can we account for a small sample?
 
 A proportion based on very few observations can change dramatically after one
 more outcome. Shrinkage combines the observed proportion with a chosen prior
@@ -1035,7 +1077,7 @@ affects results, so compare reasonable choices and report them. Shrinkage reduce
 the influence of small samples; it does not guarantee a fair ranking or correct
 for biased samples or other differences between groups.
 
-#### How different are two proportions?
+#### Stat::proportionTestTwoSample() — How different are two proportions?
 
 Suppose two independent groups answer a yes/no question. In the first group,
 3 of 4 answer yes; in the second, 1 of 4 answer yes. Their observed
@@ -1793,7 +1835,7 @@ $t->invCdfRounded(0.975, 3); // 2.228
 
 ## `KaplanMeier` class
 
-### How long does it take when some observations are still incomplete?
+### Stat::kaplanMeier() — How long does it take when some observations are still incomplete?
 
 Suppose you observe seeds until they sprout, but some have not sprouted when
 observation ends. Calculating the median only for seeds that sprouted leaves

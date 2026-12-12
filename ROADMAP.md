@@ -144,7 +144,7 @@ The following APIs are illustrative and should be reviewed before each change.
   `Stat::proportionOddsRatio(...)`, each with a documented interval method.
   Define zero-cell behavior and allow corrections only when explicitly chosen.
   Verify the 47/144 vs 2/218 example with a named reference method.
-- [ ] **R4: multiple-comparison adjustment.**
+- [x] **R4: multiple-comparison adjustment.**
   `Stat::adjustPValues(array $pValues, string $method = 'holm'): array`.
   Include Bonferroni, Holm, and Benjamini–Hochberg; preserve input order,
   document error-control assumptions, and verify `[0.01, 0.04, 0.03, 0.005]`

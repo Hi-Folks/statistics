@@ -12,10 +12,10 @@ class Arr
     public static function toString(array $data, bool|int $sample = false): string
     {
         if ($sample) {
-            return implode(',', array_slice($data, 0, (int) $sample));
+            return implode(",", array_slice($data, 0, (int) $sample));
         }
 
-        return implode(',', $data);
+        return implode(",", $data);
     }
 
     /**
@@ -87,12 +87,12 @@ class Arr
     private static function compare(mixed $fieldValue, string $operator, mixed $value): bool
     {
         return match ($operator) {
-            '==' => $fieldValue == $value,
-            '!=' => $fieldValue != $value,
-            '>' => $fieldValue > $value,
-            '<' => $fieldValue < $value,
-            '>=' => $fieldValue >= $value,
-            '<=' => $fieldValue <= $value,
+            "==" => $fieldValue == $value,
+            "!=" => $fieldValue != $value,
+            ">" => $fieldValue > $value,
+            "<" => $fieldValue < $value,
+            ">=" => $fieldValue >= $value,
+            "<=" => $fieldValue <= $value,
             default => false,
         };
     }

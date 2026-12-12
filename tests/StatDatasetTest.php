@@ -21,7 +21,7 @@ class StatDatasetTest extends TestCase
     }
 
     /** @param array<int|float> $input */
-    #[DataProvider('meanDatasetProvider')]
+    #[DataProvider("meanDatasetProvider")]
     public function test_mean_dataset(array $input, float $result): void
     {
         $this->assertEquals($result, Stat::mean($input));
@@ -37,7 +37,7 @@ class StatDatasetTest extends TestCase
     }
 
     /** @param array<int|float> $input */
-    #[DataProvider('dynamicOperationProvider')]
+    #[DataProvider("dynamicOperationProvider")]
     public function test_dynamic_operation(string $methodName, array $input, float $result): void
     {
         $this->assertEquals($result, Stat::$methodName($input));
@@ -47,17 +47,17 @@ class StatDatasetTest extends TestCase
     public static function dynamicOperationProvider(): array
     {
         return [
-            ['mean', [1, 2, 3, 4, 4], 2.8],
-            ['mean', [-1.0, 2.5, 3.25, 5.75], 2.625],
-            ['median', [1, 3, 5], 3],
-            ['median', [1, 3, 5, 7], 4],
-            ['medianLow', [1, 3, 5], 3],
-            ['medianLow', [1, 3, 5, 7], 3],
+            ["mean", [1, 2, 3, 4, 4], 2.8],
+            ["mean", [-1.0, 2.5, 3.25, 5.75], 2.625],
+            ["median", [1, 3, 5], 3],
+            ["median", [1, 3, 5, 7], 4],
+            ["medianLow", [1, 3, 5], 3],
+            ["medianLow", [1, 3, 5, 7], 3],
         ];
     }
 
     /** @param array<int|float> $input */
-    #[DataProvider('externalDatasetProvider')]
+    #[DataProvider("externalDatasetProvider")]
     public function test_dynamic_operation_with_external_dataset(string $methodName, array $input, float $result): void
     {
         $this->assertEquals(
@@ -75,12 +75,12 @@ class StatDatasetTest extends TestCase
     public static function externalDatasetProvider(): array
     {
         return [
-            ['mean', [1, 2, 3, 4, 4], 2.8],
-            ['mean', [-1.0, 2.5, 3.25, 5.75], 2.625],
-            ['median', [1, 3, 5], 3],
-            ['median', [1, 3, 5, 7], 4],
-            ['medianLow', [1, 3, 5], 3],
-            ['medianLow', [1, 3, 5, 7], 3],
+            ["mean", [1, 2, 3, 4, 4], 2.8],
+            ["mean", [-1.0, 2.5, 3.25, 5.75], 2.625],
+            ["median", [1, 3, 5], 3],
+            ["median", [1, 3, 5, 7], 4],
+            ["medianLow", [1, 3, 5], 3],
+            ["medianLow", [1, 3, 5, 7], 3],
         ];
     }
 }

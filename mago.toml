@@ -1,0 +1,15 @@
+version = "1.65.1"
+php-version = "8.2"
+
+[source]
+paths = ["src", "tests", "examples"]
+
+[formatter]
+preset = "default"
+single-quote = false
+empty-line-after-class-like-constant = true
+empty-line-after-property = true
+sort-uses = "preserve"
+preserve-breaking-argument-list = true
+preserve-breaking-parameter-list = true
+preserve-breaking-binary-expression = true

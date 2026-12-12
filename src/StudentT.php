@@ -8,10 +8,11 @@ use HiFolks\Statistics\Exception\InvalidDataInputException;
 
 class StudentT
 {
-    public function __construct(private readonly float $df)
-    {
+    public function __construct(
+        private readonly float $df,
+    ) {
         if ($df <= 0) {
-            throw new InvalidDataInputException('Degrees of freedom (df) must be greater than 0.');
+            throw new InvalidDataInputException("Degrees of freedom (df) must be greater than 0.");
         }
     }
 
@@ -27,8 +28,8 @@ class StudentT
     {
         $df = $this->df;
 
-        $logCoeff = self::logGamma(($df + 1) / 2) - self::logGamma($df / 2) - 0.5 * log($df * M_PI);
-        $logBody = -(($df + 1) / 2) * log(1 + ($t * $t) / $df);
+        $logCoeff = self::logGamma(($df + 1) / 2) - self::logGamma($df / 2) - (0.5 * log($df * M_PI));
+        $logBody = -(($df + 1) / 2) * log(1 + (($t * $t) / $df));
 
         return exp($logCoeff + $logBody);
     }
@@ -46,11 +47,11 @@ class StudentT
     public function cdf(float $t): float
     {
         $df = $this->df;
-        $x = $df / ($df + $t * $t);
+        $x = $df / ($df + ($t * $t));
         $ibeta = $this->regularizedIncompleteBeta($df / 2, 0.5, $x);
 
         if ($t >= 0) {
-            return 1 - 0.5 * $ibeta;
+            return 1 - (0.5 * $ibeta);
         }
 
         return 0.5 * $ibeta;
@@ -71,7 +72,7 @@ class StudentT
     public function invCdf(float $p): float
     {
         if ($p <= 0.0 || $p >= 1.0) {
-            throw new InvalidDataInputException('p must be in the range (0, 1) exclusive.');
+            throw new InvalidDataInputException("p must be in the range (0, 1) exclusive.");
         }
 
         // Use normal approximation as initial guess
@@ -132,7 +133,7 @@ class StudentT
             $a += $coef[$i] / ($x + $i);
         }
 
-        return 0.5 * log(2.0 * M_PI) + ($x + 0.5) * log($t) - $t + log($a);
+        return (0.5 * log(2.0 * M_PI)) + (($x + 0.5) * log($t)) - $t + log($a);
     }
 
     /**
@@ -143,12 +144,13 @@ class StudentT
     private function regularizedIncompleteBeta(float $a, float $b, float $x): float
     {
         // Use the symmetry relation when x > (a+1)/(a+b+2) for better convergence
-        if ($x > ($a + 1) / ($a + $b + 2)) {
+        if ($x > (($a + 1) / ($a + $b + 2))) {
             return 1.0 - $this->regularizedIncompleteBeta($b, $a, 1.0 - $x);
         }
 
         // Log of the front factor: x^a * (1-x)^b / (a * B(a,b))
-        $logFront = $a * log($x) + $b * log(1 - $x) - log($a)
+        $logFront =
+            ($a * log($x)) + ($b * log(1 - $x)) - log($a)
             - (self::logGamma($a) + self::logGamma($b) - self::logGamma($a + $b));
         $front = exp($logFront);
 
@@ -167,7 +169,7 @@ class StudentT
 
         $f = 1.0;
         $c = 1.0;
-        $d = 1.0 - ($a + $b) * $x / ($a + 1);
+        $d = 1.0 - ((($a + $b) * $x) / ($a + 1));
         if (abs($d) < $tiny) {
             $d = $tiny; // @codeCoverageIgnore
         }
@@ -176,13 +178,13 @@ class StudentT
 
         for ($m = 1; $m <= $maxIter; $m++) {
             // Even step
-            $numerator = $m * ($b - $m) * $x / (($a + 2 * $m - 1) * ($a + 2 * $m));
+            $numerator = ($m * ($b - $m) * $x) / (($a + (2 * $m) - 1) * ($a + (2 * $m)));
 
-            $d = 1.0 + $numerator * $d;
+            $d = 1.0 + ($numerator * $d);
             if (abs($d) < $tiny) {
                 $d = $tiny; // @codeCoverageIgnore
             }
-            $c = 1.0 + $numerator / $c;
+            $c = 1.0 + ($numerator / $c);
             if (abs($c) < $tiny) {
                 $c = $tiny; // @codeCoverageIgnore
             }
@@ -190,13 +192,13 @@ class StudentT
             $f *= $d * $c;
 
             // Odd step
-            $numerator = -(($a + $m) * ($a + $b + $m) * $x) / (($a + 2 * $m) * ($a + 2 * $m + 1));
+            $numerator = -(($a + $m) * ($a + $b + $m) * $x) / (($a + (2 * $m)) * ($a + (2 * $m) + 1));
 
-            $d = 1.0 + $numerator * $d;
+            $d = 1.0 + ($numerator * $d);
             if (abs($d) < $tiny) {
                 $d = $tiny; // @codeCoverageIgnore
             }
-            $c = 1.0 + $numerator / $c;
+            $c = 1.0 + ($numerator / $c);
             if (abs($c) < $tiny) {
                 $c = $tiny; // @codeCoverageIgnore
             }

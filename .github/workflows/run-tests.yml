@@ -9,10 +9,16 @@ jobs:
       fail-fast: true
       matrix:
         os: [ubuntu-latest, windows-latest]
-        php: [8.2, 8.3, 8.4, 8.5]
+        php: ['8.2', '8.3', '8.4', '8.5', '8.6']
         exclude:
           - os: windows-latest
-            php: [8.2, 8.3, 8.5]
+            php: '8.2'
+          - os: windows-latest
+            php: '8.3'
+          - os: windows-latest
+            php: '8.5'
+          - os: windows-latest
+            php: '8.6'
 
     name: P${{ matrix.php }} - ${{ matrix.os }}
 
@@ -34,6 +40,14 @@ jobs:
 
       - name: Install dependencies
         run: composer install --prefer-dist --no-interaction
+
+      - name: Check formatting
+        if: matrix.os == 'ubuntu-latest' && (matrix.php == '8.2' || matrix.php == '8.6')
+        run: composer format-check
+
+      - name: Check Rector
+        if: matrix.os == 'ubuntu-latest' && (matrix.php == '8.2' || matrix.php == '8.6')
+        run: composer rector-dry-run
 
       - name: Execute tests
         run: composer test

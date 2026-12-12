@@ -15,10 +15,10 @@
         }
     ],
     "require": {
-        "php": "^8.2|^8.3|^8.4|8.5"
+        "php": "^8.2"
     },
     "require-dev": {
-        "friendsofphp/php-cs-fixer": "^3.65",
+        "carthage-software/mago": "1.65.1",
         "phpstan/phpstan": "^2",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpunit/phpunit": "^11.0",
@@ -35,8 +35,9 @@
         }
     },
     "scripts": {
-        "format": "vendor/bin/php-cs-fixer fix",
-        "test": "vendor/bin/phpunit",
+        "format": "vendor/bin/mago format",
+        "format-check": "vendor/bin/mago format --check",
+        "test": "vendor/bin/phpunit --no-coverage",
         "test-coverage": "vendor/bin/phpunit --coverage-text",
         "static-code": "vendor/bin/phpstan analyse -c phpstan.neon",
         "rector-dry-run": "rector process --dry-run",

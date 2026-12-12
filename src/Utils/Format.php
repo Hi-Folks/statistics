@@ -16,7 +16,7 @@ class Format
         $m = intdiv($totalSeconds % 3600, 60);
         $s = $totalSeconds % 60;
 
-        return ['hours' => $h, 'minutes' => $m, 'seconds' => $s];
+        return ["hours" => $h, "minutes" => $m, "seconds" => $s];
     }
 
     /**
@@ -34,7 +34,7 @@ class Format
     {
         $hms = self::secondsToHms($seconds);
 
-        return sprintf('%d:%02d:%02d', $hms['hours'], $hms['minutes'], $hms['seconds']);
+        return sprintf("%d:%02d:%02d", $hms["hours"], $hms["minutes"], $hms["seconds"]);
     }
 
     /**
@@ -42,11 +42,11 @@ class Format
      */
     public static function timeToSeconds(string $time): int
     {
-        $parts = explode(':', $time);
+        $parts = explode(":", $time);
 
         if (count($parts) !== 3) {
             throw new \InvalidArgumentException(
-                "Invalid time format '{$time}'. Expected format: H:MM:SS or HH:MM:SS"
+                "Invalid time format '{$time}'. Expected format: H:MM:SS or HH:MM:SS",
             );
         }
 

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . "/../vendor/autoload.php";
 
 use HiFolks\Statistics\NormalDist;
 
@@ -32,29 +32,60 @@ $weightFemale = NormalDist::fromSamples([100, 150, 130, 150]);
 $footSizeMale = NormalDist::fromSamples([12, 11, 12, 10]);
 $footSizeFemale = NormalDist::fromSamples([6, 8, 7, 9]);
 
-echo "Height (male):    mu=" . $heightMale->getMeanRounded(2)
-    . ", sigma=" . $heightMale->getSigmaRounded(2) . PHP_EOL;
-echo "Height (female):  mu=" . $heightFemale->getMeanRounded(2)
-    . ", sigma=" . $heightFemale->getSigmaRounded(2) . PHP_EOL;
-echo "Weight (male):    mu=" . $weightMale->getMeanRounded(2)
-    . ", sigma=" . $weightMale->getSigmaRounded(2) . PHP_EOL;
-echo "Weight (female):  mu=" . $weightFemale->getMeanRounded(2)
-    . ", sigma=" . $weightFemale->getSigmaRounded(2) . PHP_EOL;
-echo "Foot size (male): mu=" . $footSizeMale->getMeanRounded(2)
-    . ", sigma=" . $footSizeMale->getSigmaRounded(2) . PHP_EOL;
-echo "Foot size (female): mu=" . $footSizeFemale->getMeanRounded(2)
-    . ", sigma=" . $footSizeFemale->getSigmaRounded(2) . PHP_EOL;
+echo
+    "Height (male):    mu="
+        . $heightMale->getMeanRounded(2)
+        . ", sigma="
+        . $heightMale->getSigmaRounded(2)
+        . PHP_EOL;
+echo
+    "Height (female):  mu="
+        . $heightFemale->getMeanRounded(2)
+        . ", sigma="
+        . $heightFemale->getSigmaRounded(2)
+        . PHP_EOL;
+echo
+    "Weight (male):    mu="
+        . $weightMale->getMeanRounded(2)
+        . ", sigma="
+        . $weightMale->getSigmaRounded(2)
+        . PHP_EOL;
+echo
+    "Weight (female):  mu="
+        . $weightFemale->getMeanRounded(2)
+        . ", sigma="
+        . $weightFemale->getSigmaRounded(2)
+        . PHP_EOL;
+echo
+    "Foot size (male): mu="
+        . $footSizeMale->getMeanRounded(2)
+        . ", sigma="
+        . $footSizeMale->getSigmaRounded(2)
+        . PHP_EOL;
+echo
+    "Foot size (female): mu="
+        . $footSizeFemale->getMeanRounded(2)
+        . ", sigma="
+        . $footSizeFemale->getSigmaRounded(2)
+        . PHP_EOL;
 
 // --- Classification ---
 echo PHP_EOL . "--- Classification Phase ---" . PHP_EOL . PHP_EOL;
 
 // Person to classify
-$ht = 6.0;    // height in feet
-$wt = 130;    // weight in pounds
-$fs = 8;      // foot size
+$ht = 6.0; // height in feet
+$wt = 130; // weight in pounds
+$fs = 8; // foot size
 
-echo "New person: height=" . $ht . "ft, weight=" . $wt
-    . "lbs, foot size=" . $fs . PHP_EOL . PHP_EOL;
+echo
+    "New person: height="
+        . $ht
+        . "ft, weight="
+        . $wt
+        . "lbs, foot size="
+        . $fs
+        . PHP_EOL
+        . PHP_EOL;
 
 // Equal prior probabilities
 $priorMale = 0.5;
@@ -62,12 +93,14 @@ $priorFemale = 0.5;
 
 // Posterior ∝ prior × P(height|class) × P(weight|class) × P(foot_size|class)
 // Naive Bayes assumes features are conditionally independent.
-$posteriorMale = $priorMale
+$posteriorMale =
+    $priorMale
     * $heightMale->pdf($ht)
     * $weightMale->pdf($wt)
     * $footSizeMale->pdf($fs);
 
-$posteriorFemale = $priorFemale
+$posteriorFemale =
+    $priorFemale
     * $heightFemale->pdf($ht)
     * $weightFemale->pdf($wt)
     * $footSizeFemale->pdf($fs);
@@ -76,7 +109,7 @@ echo "Posterior (male):   " . sprintf("%.4e", $posteriorMale) . PHP_EOL;
 echo "Posterior (female): " . sprintf("%.4e", $posteriorFemale) . PHP_EOL;
 echo PHP_EOL;
 
-$classification = $posteriorMale > $posteriorFemale ? 'male' : 'female';
+$classification = $posteriorMale > $posteriorFemale ? "male" : "female";
 echo "Classification: " . $classification . PHP_EOL;
 
 // Show confidence as normalized probability
@@ -93,24 +126,36 @@ $ht2 = 5.5;
 $wt2 = 175;
 $fs2 = 11;
 
-echo "New person: height=" . $ht2 . "ft, weight=" . $wt2
-    . "lbs, foot size=" . $fs2 . PHP_EOL . PHP_EOL;
+echo
+    "New person: height="
+        . $ht2
+        . "ft, weight="
+        . $wt2
+        . "lbs, foot size="
+        . $fs2
+        . PHP_EOL
+        . PHP_EOL;
 
-$posteriorMale2 = $priorMale
+$posteriorMale2 =
+    $priorMale
     * $heightMale->pdf($ht2)
     * $weightMale->pdf($wt2)
     * $footSizeMale->pdf($fs2);
 
-$posteriorFemale2 = $priorFemale
+$posteriorFemale2 =
+    $priorFemale
     * $heightFemale->pdf($ht2)
     * $weightFemale->pdf($wt2)
     * $footSizeFemale->pdf($fs2);
 
-$classification2 = $posteriorMale2 > $posteriorFemale2 ? 'male' : 'female';
+$classification2 = $posteriorMale2 > $posteriorFemale2 ? "male" : "female";
 $total2 = $posteriorMale2 + $posteriorFemale2;
 
 echo "Posterior (male):   " . sprintf("%.4e", $posteriorMale2) . PHP_EOL;
 echo "Posterior (female): " . sprintf("%.4e", $posteriorFemale2) . PHP_EOL;
 echo "Classification: " . $classification2 . PHP_EOL;
-echo "Confidence: " . round(max($posteriorMale2, $posteriorFemale2) / $total2 * 100, 1)
-    . "%" . PHP_EOL;
+echo
+    "Confidence: "
+        . round((max($posteriorMale2, $posteriorFemale2) / $total2) * 100, 1)
+        . "%"
+        . PHP_EOL;

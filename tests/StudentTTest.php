@@ -253,7 +253,7 @@ class StudentTTest extends TestCase
         // near-zero denominators triggering the tiny guards
         $t = new StudentT(2);
         foreach ([0.5, 1.0, 2.0, 5.0] as $tv) {
-            $expected = 0.5 + $tv / (2 * sqrt(2 + $tv * $tv));
+            $expected = 0.5 + ($tv / (2 * sqrt(2 + ($tv * $tv))));
             $this->assertEqualsWithDelta($expected, $t->cdf($tv), 1e-5, "df=2, t=$tv");
         }
     }

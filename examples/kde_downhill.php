@@ -90,32 +90,41 @@ for ($x = 110.0; $x <= 126.0; $x += 0.2) {
     }
 }
 
-echo "Density plot (each * ~ "
-    . round($peakD / $maxBarWidth, 5)
-    . " density units):" . PHP_EOL . PHP_EOL;
+echo
+    "Density plot (each * ~ "
+        . round($peakD / $maxBarWidth, 5)
+        . " density units):"
+        . PHP_EOL
+        . PHP_EOL;
 
 foreach ($densities as [$x, $d]) {
     // Only print every 0.6s to keep it readable
-    if (round(($x - 110.0) * 10) % 6 !== 0) {
+    if ((round(($x - 110.0) * 10) % 6) !== 0) {
         continue;
     }
-    $barLen = (int) round($d / $peakD * $maxBarWidth);
-    echo str_pad(number_format($x, 1) . "s", 8)
-        . "|"
-        . str_repeat("*", $barLen)
-        . PHP_EOL;
+    $barLen = (int) round(($d / $peakD) * $maxBarWidth);
+    echo
+        str_pad(number_format($x, 1) . "s", 8)
+            . "|"
+            . str_repeat("*", $barLen)
+            . PHP_EOL;
 }
 
 echo PHP_EOL;
-echo "Peak density at "
-    . number_format($peakX, 1) . "s"
-    . " — this is the KDE mode, the most likely finishing time."
-    . PHP_EOL;
-echo "Compare with the arithmetic mean ("
-    . round(Stat::mean($times), 2)
-    . "s): the mean is pulled right" . PHP_EOL;
-echo "by slow outliers, but KDE reveals the true concentration point."
-    . PHP_EOL;
+echo
+    "Peak density at "
+        . number_format($peakX, 1)
+        . "s"
+        . " — this is the KDE mode, the most likely finishing time."
+        . PHP_EOL;
+echo
+    "Compare with the arithmetic mean ("
+        . round(Stat::mean($times), 2)
+        . "s): the mean is pulled right"
+        . PHP_EOL;
+echo
+    "by slow outliers, but KDE reveals the true concentration point."
+        . PHP_EOL;
 
 // ---------------------------------------------------------------
 // 2.  Probability thresholds via CDF
@@ -134,17 +143,20 @@ $thresholds = [
     [120.0, "struggling finisher"],
 ];
 
-echo str_pad("Threshold", 12)
-    . str_pad("P(time <= t)", 15)
-    . "Interpretation" . PHP_EOL;
+echo
+    str_pad("Threshold", 12)
+        . str_pad("P(time <= t)", 15)
+        . "Interpretation"
+        . PHP_EOL;
 echo str_repeat("-", 65) . PHP_EOL;
 
 foreach ($thresholds as [$t, $label]) {
     $prob = $F($t);
-    echo str_pad(number_format($t, 1) . "s", 12)
-        . str_pad(round($prob * 100, 1) . "%", 15)
-        . $label
-        . PHP_EOL;
+    echo
+        str_pad(number_format($t, 1) . "s", 12)
+            . str_pad(round($prob * 100, 1) . "%", 15)
+            . $label
+            . PHP_EOL;
 }
 
 // ---------------------------------------------------------------
@@ -155,11 +167,13 @@ echo PHP_EOL . "=== 3. Athlete classification by density ===" . PHP_EOL . PHP_EO
 // Use the CDF to assign a percentile to each athlete.
 // KDE percentiles reflect the actual shape of the distribution,
 // unlike assuming a normal distribution.
-echo str_pad("Rank", 5)
-    . str_pad("Athlete", 30)
-    . str_pad("Time", 9)
-    . str_pad("Pctile", 9)
-    . "Tier" . PHP_EOL;
+echo
+    str_pad("Rank", 5)
+        . str_pad("Athlete", 30)
+        . str_pad("Time", 9)
+        . str_pad("Pctile", 9)
+        . "Tier"
+        . PHP_EOL;
 echo str_repeat("-", 65) . PHP_EOL;
 
 foreach ($results as $rank => $r) {
@@ -177,12 +191,13 @@ foreach ($results as $rank => $r) {
         $tier = "Outlier";
     }
 
-    echo str_pad((string) ($rank + 1), 5)
-        . str_pad($r["name"], 30)
-        . str_pad(number_format($r["time"], 2) . "s", 9)
-        . str_pad(round($pctile, 1) . "%", 9)
-        . $tier
-        . PHP_EOL;
+    echo
+        str_pad((string) ($rank + 1), 5)
+            . str_pad($r["name"], 30)
+            . str_pad(number_format($r["time"], 2) . "s", 9)
+            . str_pad(round($pctile, 1) . "%", 9)
+            . $tier
+            . PHP_EOL;
 }
 
 // ---------------------------------------------------------------
@@ -214,11 +229,12 @@ foreach ($kernels as $kernel) {
     echo PHP_EOL;
 }
 
-echo PHP_EOL
-    . "With enough data (34 athletes) the kernel choice has minimal"
-    . PHP_EOL
-    . "impact — the bandwidth h matters far more."
-    . PHP_EOL;
+echo
+    PHP_EOL
+        . "With enough data (34 athletes) the kernel choice has minimal"
+        . PHP_EOL
+        . "impact — the bandwidth h matters far more."
+        . PHP_EOL;
 
 // ---------------------------------------------------------------
 // 5.  Simulating future races with kdeRandom()
@@ -254,13 +270,23 @@ echo "Winning time distribution (from $nRaces simulations):" . PHP_EOL;
 echo "  Fastest simulated winner : " . round(min($winningTimes), 2) . "s" . PHP_EOL;
 echo "  Median winning time      : " . round(Stat::median($winningTimes), 2) . "s" . PHP_EOL;
 echo "  Slowest simulated winner : " . round(max($winningTimes), 2) . "s" . PHP_EOL;
-echo "  Actual winner            : " . $results[0]["time"] . "s ("
-    . $results[0]["name"] . ")" . PHP_EOL;
+echo
+    "  Actual winner            : "
+        . $results[0]["time"]
+        . "s ("
+        . $results[0]["name"]
+        . ")"
+        . PHP_EOL;
 
 echo PHP_EOL . "Podium threshold (3rd-place time):" . PHP_EOL;
 echo "  Median podium cut-off    : " . round(Stat::median($podiumCuts), 2) . "s" . PHP_EOL;
-echo "  Actual 3rd place         : " . $results[2]["time"] . "s ("
-    . $results[2]["name"] . ")" . PHP_EOL;
+echo
+    "  Actual 3rd place         : "
+        . $results[2]["time"]
+        . "s ("
+        . $results[2]["name"]
+        . ")"
+        . PHP_EOL;
 
 // ---------------------------------------------------------------
 // 6.  Podium probability per athlete
@@ -286,9 +312,11 @@ echo "Personal bandwidth h = {$personalH}s" . PHP_EOL . PHP_EOL;
 sort($podiumCuts);
 $nPodium = count($podiumCuts);
 
-echo str_pad("Athlete", 30)
-    . str_pad("Actual", 9)
-    . "P(podium)" . PHP_EOL;
+echo
+    str_pad("Athlete", 30)
+        . str_pad("Actual", 9)
+        . "P(podium)"
+        . PHP_EOL;
 echo str_repeat("-", 52) . PHP_EOL;
 
 // Show top-15 athletes (the realistic podium contenders)
@@ -304,13 +332,18 @@ for ($idx = 0; $idx < min(15, count($results)); $idx++) {
             $podiumCount++;
         }
     }
-    $prob = $podiumCount / $nSim * 100;
-    echo str_pad($r["name"], 30)
-        . str_pad(number_format($r["time"], 2) . "s", 9)
-        . round($prob, 1) . "%"
-        . PHP_EOL;
+    $prob = ($podiumCount / $nSim) * 100;
+    echo
+        str_pad($r["name"], 30)
+            . str_pad(number_format($r["time"], 2) . "s", 9)
+            . round($prob, 1)
+            . "%"
+            . PHP_EOL;
 }
 
-echo PHP_EOL
-    . "These probabilities reflect both the athlete's expected pace" . PHP_EOL
-    . "and the random variation inherent in downhill racing." . PHP_EOL;
+echo
+    PHP_EOL
+        . "These probabilities reflect both the athlete's expected pace"
+        . PHP_EOL
+        . "and the random variation inherent in downhill racing."
+        . PHP_EOL;

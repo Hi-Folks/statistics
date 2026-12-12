@@ -150,7 +150,7 @@ class StatTest extends TestCase
     {
         $this->assertEquals(3, Stat::mode([1, 1, 2, 3, 3, 3, 3, 4]));
         $this->assertNull(Stat::mode([1, 2, 3]));
-        $this->assertEquals('red', Stat::mode(['red', 'blue', 'blue', 'red', 'green', 'red', 'red']));
+        $this->assertEquals("red", Stat::mode(["red", "blue", "blue", "red", "green", "red", "red"]));
     }
 
     public function test_calculates_mode_with_empty_array(): void
@@ -163,13 +163,13 @@ class StatTest extends TestCase
     {
         $this->assertEquals([3], Stat::multimode([1, 1, 2, 3, 3, 3, 3, 4]));
         $this->assertEquals([1, 3], Stat::multimode([1, 1, 2, 3, 3, 3, 3, 1, 1, 4]));
-        $result = Stat::multimode(str_split('aabbbbccddddeeffffgg'));
+        $result = Stat::multimode(str_split("aabbbbccddddeeffffgg"));
         $this->assertNotNull($result);
-        $this->assertEquals(['b', 'd', 'f'], $result);
+        $this->assertEquals(["b", "d", "f"], $result);
         $this->assertCount(3, $result);
-        $this->assertEquals('b', $result[0]);
-        $this->assertEquals('d', $result[1]);
-        $this->assertEquals('f', $result[2]);
+        $this->assertEquals("b", $result[0]);
+        $this->assertEquals("d", $result[1]);
+        $this->assertEquals("f", $result[2]);
     }
 
     public function test_calculates_multimode_with_empty_array(): void
@@ -441,12 +441,12 @@ class StatTest extends TestCase
 
     public function test_calculates_quantiles_inclusive(): void
     {
-        $q = Stat::quantiles([1, 2, 3, 4, 5], method: 'inclusive');
+        $q = Stat::quantiles([1, 2, 3, 4, 5], method: "inclusive");
         $this->assertEquals(2.0, $q[0]);
         $this->assertEquals(3.0, $q[1]);
         $this->assertEquals(4.0, $q[2]);
 
-        $q = Stat::quantiles([1, 2, 3, 4, 5], 10, method: 'inclusive');
+        $q = Stat::quantiles([1, 2, 3, 4, 5], 10, method: "inclusive");
         $this->assertEquals(1.4, $q[0]);
         $this->assertEquals(1.8, $q[1]);
         $this->assertEquals(2.2, $q[2]);
@@ -461,7 +461,7 @@ class StatTest extends TestCase
     public function test_calculates_quantiles_with_invalid_method(): void
     {
         $this->expectException(InvalidDataInputException::class);
-        Stat::quantiles([1, 2, 3], method: 'invalid');
+        Stat::quantiles([1, 2, 3], method: "invalid");
     }
 
     public function test_calculates_first_quartile(): void
@@ -522,14 +522,14 @@ class StatTest extends TestCase
     {
         $this->expectException(InvalidDataInputException::class);
         // Intentionally passing non-numeric values to test exception handling
-        Stat::covariance(['a', 1], ['b', 2]);
+        Stat::covariance(["a", 1], ["b", 2]);
     }
 
     public function test_calculates_covariance_with_non_numeric_second(): void
     {
         $this->expectException(InvalidDataInputException::class);
         // Intentionally passing non-numeric values to test exception handling
-        Stat::covariance([3, 1], ['b', 2]);
+        Stat::covariance([3, 1], ["b", 2]);
     }
 
     public function test_calculates_correlation(): void
@@ -569,7 +569,7 @@ class StatTest extends TestCase
         $correlation = Stat::correlation(
             [1, 2, 3, 4, 5],
             [2, 4, 6, 8, 10],
-            'ranked',
+            "ranked",
         );
         $this->assertIsFloat($correlation);
         $this->assertEqualsWithDelta(1.0, $correlation, 1e-9);
@@ -578,7 +578,7 @@ class StatTest extends TestCase
         $correlation = Stat::correlation(
             [1, 2, 3, 4, 5],
             [10, 8, 6, 4, 2],
-            'ranked',
+            "ranked",
         );
         $this->assertIsFloat($correlation);
         $this->assertEqualsWithDelta(-1.0, $correlation, 1e-9);
@@ -587,7 +587,7 @@ class StatTest extends TestCase
         $correlation = Stat::correlation(
             [1, 2, 3, 4, 5],
             [1, 4, 9, 16, 25],
-            'ranked',
+            "ranked",
         );
         $this->assertIsFloat($correlation);
         $this->assertEqualsWithDelta(1.0, $correlation, 1e-9);
@@ -600,7 +600,7 @@ class StatTest extends TestCase
         $distFromSun = [58, 108, 150, 228, 778, 1_400, 2_900, 4_500];
 
         // Perfect monotonic relationship → Spearman = 1.0
-        $correlation = Stat::correlation($orbitalPeriod, $distFromSun, 'ranked');
+        $correlation = Stat::correlation($orbitalPeriod, $distFromSun, "ranked");
         $this->assertEqualsWithDelta(1.0, $correlation, 1e-9);
 
         // Linear (Pearson) correlation is imperfect
@@ -623,7 +623,7 @@ class StatTest extends TestCase
         $correlation = Stat::correlation(
             [1, 2, 2, 3],
             [10, 20, 20, 30],
-            'ranked',
+            "ranked",
         );
         $this->assertIsFloat($correlation);
         $this->assertEqualsWithDelta(1.0, $correlation, 1e-9);
@@ -669,7 +669,7 @@ class StatTest extends TestCase
         $correlation = Stat::correlation(
             [12, 2, 1, 12, 2],
             [1, 4, 7, 1, 0],
-            'kendall',
+            "kendall",
         );
 
         $this->assertEqualsWithDelta(-0.47140452079103173, $correlation, 1e-12);
@@ -700,14 +700,14 @@ class StatTest extends TestCase
     {
         $this->expectException(InvalidDataInputException::class);
 
-        Stat::kendallTau([1, 'a', 3], [1, 2, 3]);
+        Stat::kendallTau([1, "a", 3], [1, 2, 3]);
     }
 
     public function test_calculates_kendall_tau_with_non_numeric_first_pair(): void
     {
         $this->expectException(InvalidDataInputException::class);
 
-        Stat::kendallTau(['a', 1, 3], [1, 2, 3]);
+        Stat::kendallTau(["a", 1, 3], [1, 2, 3]);
     }
 
     public function test_calculates_correlation_invalid_method(): void
@@ -716,7 +716,7 @@ class StatTest extends TestCase
         Stat::correlation(
             [1, 2, 3],
             [4, 5, 6],
-            'invalid',
+            "invalid",
         );
     }
 
@@ -766,7 +766,7 @@ class StatTest extends TestCase
         $this->assertEquals(0.05, $slope);
         $this->assertIsFloat($intercept);
         $this->assertEquals(-97.3, $intercept);
-        $this->assertEquals(4, round($slope * 2019 + $intercept));
+        $this->assertEquals(4, round(($slope * 2019) + $intercept));
     }
 
     public function test_calculates_linear_regression_with_single_element(): void
@@ -871,7 +871,7 @@ class StatTest extends TestCase
     {
         // y = 10 * ln(x) + 5
         $x = [1, 2, 3, 4, 5, 6, 7, 8];
-        $y = array_map(fn(int $v): float => 10 * log($v) + 5, $x);
+        $y = array_map(fn(int $v): float => (10 * log($v)) + 5, $x);
 
         [$a, $b] = Stat::logarithmicRegression($x, $y);
         $this->assertEqualsWithDelta(10.0, $a, 1e-10);
@@ -889,9 +889,9 @@ class StatTest extends TestCase
         $this->assertLessThan(0, $a);
         // Prediction for week 12 using log model should be more conservative
         // than linear (higher pace = slower, closer to reality)
-        $logPrediction = $a * log(12) + $b;
+        $logPrediction = ($a * log(12)) + $b;
         [$slope, $intercept] = Stat::linearRegression($weeks, $paces);
-        $linearPrediction = $slope * 12 + $intercept;
+        $linearPrediction = ($slope * 12) + $intercept;
         $this->assertGreaterThan($linearPrediction, $logPrediction);
     }
 
@@ -921,7 +921,7 @@ class StatTest extends TestCase
     {
         // y = 3 * x^2
         $x = [1, 2, 3, 4, 5];
-        $y = array_map(fn(int $v): int => 3 * $v ** 2, $x);
+        $y = array_map(fn(int $v): int => 3 * ($v ** 2), $x);
 
         [$a, $b] = Stat::powerRegression($x, $y);
         $this->assertEqualsWithDelta(3.0, $a, 1e-10);
@@ -1041,10 +1041,10 @@ class StatTest extends TestCase
         $result = Stat::zTest($data, 3.0);
         // mean = 5.0, sem = stdev/sqrt(8) ≈ 0.7559
         // zScore = (5.0 - 3.0) / 0.7559 ≈ 2.6458
-        $this->assertArrayHasKey('zScore', $result);
-        $this->assertArrayHasKey('pValue', $result);
-        $this->assertEqualsWithDelta(2.6458, $result['zScore'], 0.001);
-        $this->assertLessThan(0.05, $result['pValue']);
+        $this->assertArrayHasKey("zScore", $result);
+        $this->assertArrayHasKey("pValue", $result);
+        $this->assertEqualsWithDelta(2.6458, $result["zScore"], 0.001);
+        $this->assertLessThan(0.05, $result["pValue"]);
     }
 
     public function test_z_test_greater(): void
@@ -1053,7 +1053,7 @@ class StatTest extends TestCase
         $result = Stat::zTest($data, 3.0, Alternative::Greater);
         // One-tailed p-value should be roughly half the two-sided
         $twoSided = Stat::zTest($data, 3.0);
-        $this->assertEqualsWithDelta($twoSided['pValue'] / 2, $result['pValue'], 0.001);
+        $this->assertEqualsWithDelta($twoSided["pValue"] / 2, $result["pValue"], 0.001);
     }
 
     public function test_z_test_less(): void
@@ -1061,7 +1061,7 @@ class StatTest extends TestCase
         $data = [2, 4, 4, 4, 5, 5, 7, 9];
         // mean=5 > populationMean=3, so P(Z < zScore) should be large
         $result = Stat::zTest($data, 3.0, Alternative::Less);
-        $this->assertGreaterThan(0.95, $result['pValue']);
+        $this->assertGreaterThan(0.95, $result["pValue"]);
     }
 
     public function test_z_test_non_significant(): void
@@ -1069,16 +1069,16 @@ class StatTest extends TestCase
         $data = [2, 4, 4, 4, 5, 5, 7, 9];
         // populationMean close to sample mean (5.0)
         $result = Stat::zTest($data, 5.0);
-        $this->assertEqualsWithDelta(0.0, $result['zScore'], 1e-10);
-        $this->assertEqualsWithDelta(1.0, $result['pValue'], 0.01);
+        $this->assertEqualsWithDelta(0.0, $result["zScore"], 1e-10);
+        $this->assertEqualsWithDelta(1.0, $result["pValue"], 0.01);
     }
 
     public function test_z_test_with_rounding(): void
     {
         $data = [2, 4, 4, 4, 5, 5, 7, 9];
         $result = Stat::zTest($data, 3.0, round: 2);
-        $this->assertSame(round($result['zScore'], 2), $result['zScore']);
-        $this->assertSame(round($result['pValue'], 2), $result['pValue']);
+        $this->assertSame(round($result["zScore"], 2), $result["zScore"]);
+        $this->assertSame(round($result["pValue"], 2), $result["pValue"]);
     }
 
     public function test_z_test_single_element_throws(): void
@@ -1101,12 +1101,12 @@ class StatTest extends TestCase
         $result = Stat::tTest($data, 3.0);
         // mean = 5.0, sem = stdev/sqrt(8) ≈ 0.7559
         // tStatistic = (5.0 - 3.0) / 0.7559 ≈ 2.6458
-        $this->assertArrayHasKey('tStatistic', $result);
-        $this->assertArrayHasKey('pValue', $result);
-        $this->assertArrayHasKey('degreesOfFreedom', $result);
-        $this->assertEqualsWithDelta(2.6458, $result['tStatistic'], 0.001);
-        $this->assertLessThan(0.05, $result['pValue']);
-        $this->assertEquals(7, $result['degreesOfFreedom']);
+        $this->assertArrayHasKey("tStatistic", $result);
+        $this->assertArrayHasKey("pValue", $result);
+        $this->assertArrayHasKey("degreesOfFreedom", $result);
+        $this->assertEqualsWithDelta(2.6458, $result["tStatistic"], 0.001);
+        $this->assertLessThan(0.05, $result["pValue"]);
+        $this->assertEquals(7, $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_greater(): void
@@ -1115,7 +1115,7 @@ class StatTest extends TestCase
         $result = Stat::tTest($data, 3.0, Alternative::Greater);
         // One-tailed p-value should be roughly half the two-sided
         $twoSided = Stat::tTest($data, 3.0);
-        $this->assertEqualsWithDelta($twoSided['pValue'] / 2, $result['pValue'], 0.001);
+        $this->assertEqualsWithDelta($twoSided["pValue"] / 2, $result["pValue"], 0.001);
     }
 
     public function test_t_test_less(): void
@@ -1123,7 +1123,7 @@ class StatTest extends TestCase
         $data = [2, 4, 4, 4, 5, 5, 7, 9];
         // mean=5 > populationMean=3, so P(T < tStatistic) should be large
         $result = Stat::tTest($data, 3.0, Alternative::Less);
-        $this->assertGreaterThan(0.95, $result['pValue']);
+        $this->assertGreaterThan(0.95, $result["pValue"]);
     }
 
     public function test_t_test_non_significant(): void
@@ -1131,15 +1131,15 @@ class StatTest extends TestCase
         $data = [2, 4, 4, 4, 5, 5, 7, 9];
         // populationMean close to sample mean (5.0)
         $result = Stat::tTest($data, 5.0);
-        $this->assertEqualsWithDelta(0.0, $result['tStatistic'], 1e-10);
-        $this->assertEqualsWithDelta(1.0, $result['pValue'], 0.01);
+        $this->assertEqualsWithDelta(0.0, $result["tStatistic"], 1e-10);
+        $this->assertEqualsWithDelta(1.0, $result["pValue"], 0.01);
     }
 
     public function test_t_test_degrees_of_freedom(): void
     {
         $data = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
         $result = Stat::tTest($data, 5.0);
-        $this->assertEquals(9, $result['degreesOfFreedom']);
+        $this->assertEquals(9, $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_large_sample_converges_to_z_test(): void
@@ -1148,15 +1148,15 @@ class StatTest extends TestCase
         $data = range(1, 100);
         $tResult = Stat::tTest($data, 45.0);
         $zResult = Stat::zTest($data, 45.0);
-        $this->assertEqualsWithDelta($zResult['pValue'], $tResult['pValue'], 0.01);
+        $this->assertEqualsWithDelta($zResult["pValue"], $tResult["pValue"], 0.01);
     }
 
     public function test_t_test_with_rounding(): void
     {
         $data = [2, 4, 4, 4, 5, 5, 7, 9];
         $result = Stat::tTest($data, 3.0, round: 2);
-        $this->assertSame(round($result['tStatistic'], 2), $result['tStatistic']);
-        $this->assertSame(round($result['pValue'], 2), $result['pValue']);
+        $this->assertSame(round($result["tStatistic"], 2), $result["tStatistic"]);
+        $this->assertSame(round($result["pValue"], 2), $result["pValue"]);
     }
 
     public function test_t_test_single_element_throws(): void
@@ -1179,11 +1179,11 @@ class StatTest extends TestCase
         $group1 = [30.02, 29.99, 30.11, 29.97, 30.01, 29.99];
         $group2 = [29.89, 29.93, 29.72, 29.98, 30.02, 29.98];
         $result = Stat::tTestTwoSample($group1, $group2);
-        $this->assertArrayHasKey('tStatistic', $result);
-        $this->assertArrayHasKey('pValue', $result);
-        $this->assertArrayHasKey('degreesOfFreedom', $result);
+        $this->assertArrayHasKey("tStatistic", $result);
+        $this->assertArrayHasKey("pValue", $result);
+        $this->assertArrayHasKey("degreesOfFreedom", $result);
         // group1 mean > group2 mean, so tStatistic should be positive
-        $this->assertGreaterThan(0, $result['tStatistic']);
+        $this->assertGreaterThan(0, $result["tStatistic"]);
     }
 
     public function test_t_test_two_sample_equal_means(): void
@@ -1191,8 +1191,8 @@ class StatTest extends TestCase
         $group1 = [1, 2, 3, 4, 5];
         $group2 = [1, 2, 3, 4, 5];
         $result = Stat::tTestTwoSample($group1, $group2);
-        $this->assertEqualsWithDelta(0.0, $result['tStatistic'], 1e-10);
-        $this->assertEqualsWithDelta(1.0, $result['pValue'], 0.01);
+        $this->assertEqualsWithDelta(0.0, $result["tStatistic"], 1e-10);
+        $this->assertEqualsWithDelta(1.0, $result["pValue"], 0.01);
     }
 
     public function test_t_test_two_sample_significant_difference(): void
@@ -1201,9 +1201,9 @@ class StatTest extends TestCase
         $group1 = [10, 11, 12, 13, 14];
         $group2 = [20, 21, 22, 23, 24];
         $result = Stat::tTestTwoSample($group1, $group2);
-        $this->assertLessThan(0.001, $result['pValue']);
+        $this->assertLessThan(0.001, $result["pValue"]);
         // group1 mean < group2 mean
-        $this->assertLessThan(0, $result['tStatistic']);
+        $this->assertLessThan(0, $result["tStatistic"]);
     }
 
     public function test_t_test_two_sample_greater(): void
@@ -1212,7 +1212,7 @@ class StatTest extends TestCase
         $group2 = [5, 6, 7, 8, 9];
         $result = Stat::tTestTwoSample($group1, $group2, Alternative::Greater);
         // group1 mean > group2 mean, so one-tailed should be very significant
-        $this->assertLessThan(0.001, $result['pValue']);
+        $this->assertLessThan(0.001, $result["pValue"]);
     }
 
     public function test_t_test_two_sample_less(): void
@@ -1221,7 +1221,7 @@ class StatTest extends TestCase
         $group2 = [5, 6, 7, 8, 9];
         // group1 mean > group2 mean, so testing "less" should give large p-value
         $result = Stat::tTestTwoSample($group1, $group2, Alternative::Less);
-        $this->assertGreaterThan(0.95, $result['pValue']);
+        $this->assertGreaterThan(0.95, $result["pValue"]);
     }
 
     public function test_t_test_two_sample_unequal_sizes(): void
@@ -1229,9 +1229,9 @@ class StatTest extends TestCase
         $group1 = [1, 2, 3, 4, 5, 6, 7, 8];
         $group2 = [3, 4, 5];
         $result = Stat::tTestTwoSample($group1, $group2);
-        $this->assertArrayHasKey('tStatistic', $result);
-        $this->assertArrayHasKey('pValue', $result);
-        $this->assertArrayHasKey('degreesOfFreedom', $result);
+        $this->assertArrayHasKey("tStatistic", $result);
+        $this->assertArrayHasKey("pValue", $result);
+        $this->assertArrayHasKey("degreesOfFreedom", $result);
     }
 
     public function test_t_test_two_sample_with_rounding(): void
@@ -1239,8 +1239,8 @@ class StatTest extends TestCase
         $group1 = [30.02, 29.99, 30.11, 29.97, 30.01, 29.99];
         $group2 = [29.89, 29.93, 29.72, 29.98, 30.02, 29.98];
         $result = Stat::tTestTwoSample($group1, $group2, round: 3);
-        $this->assertSame(round($result['tStatistic'], 3), $result['tStatistic']);
-        $this->assertSame(round($result['pValue'], 3), $result['pValue']);
+        $this->assertSame(round($result["tStatistic"], 3), $result["tStatistic"]);
+        $this->assertSame(round($result["pValue"], 3), $result["pValue"]);
     }
 
     public function test_t_test_two_sample_welch_df(): void
@@ -1250,8 +1250,8 @@ class StatTest extends TestCase
         $group2 = [10, 20, 30, 40, 50]; // n=5, var=250
         $result = Stat::tTestTwoSample($group1, $group2);
         // Welch df should be less than n1+n2-2 = 8
-        $this->assertLessThan(8, $result['degreesOfFreedom']);
-        $this->assertGreaterThan(0, $result['degreesOfFreedom']);
+        $this->assertLessThan(8, $result["degreesOfFreedom"]);
+        $this->assertGreaterThan(0, $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_two_sample_single_element_throws(): void
@@ -1280,13 +1280,13 @@ class StatTest extends TestCase
         $before = [200, 190, 210, 220, 215, 205, 195, 225];
         $after = [192, 186, 198, 212, 208, 198, 188, 215];
         $result = Stat::tTestPaired($before, $after);
-        $this->assertArrayHasKey('tStatistic', $result);
-        $this->assertArrayHasKey('pValue', $result);
-        $this->assertArrayHasKey('degreesOfFreedom', $result);
+        $this->assertArrayHasKey("tStatistic", $result);
+        $this->assertArrayHasKey("pValue", $result);
+        $this->assertArrayHasKey("degreesOfFreedom", $result);
         // df should be n-1 = 7
-        $this->assertEquals(7, $result['degreesOfFreedom']);
+        $this->assertEquals(7, $result["degreesOfFreedom"]);
         // Before values are generally higher, so tStatistic should be positive
-        $this->assertGreaterThan(0, $result['tStatistic']);
+        $this->assertGreaterThan(0, $result["tStatistic"]);
     }
 
     public function test_t_test_paired_no_difference(): void
@@ -1296,7 +1296,7 @@ class StatTest extends TestCase
         $data2 = [1.1, 1.9, 3.1, 3.9, 5.1];
         $result = Stat::tTestPaired($data1, $data2);
         // Differences are very small and mixed, p-value should be large
-        $this->assertGreaterThan(0.05, $result['pValue']);
+        $this->assertGreaterThan(0.05, $result["pValue"]);
     }
 
     public function test_t_test_paired_significant(): void
@@ -1306,8 +1306,8 @@ class StatTest extends TestCase
         $after = [15, 18, 20, 22, 24];
         $result = Stat::tTestPaired($before, $after);
         // Differences: -5, -6, -6, -6, -6 — large and consistent
-        $this->assertLessThan(0.001, $result['pValue']);
-        $this->assertEquals(4, $result['degreesOfFreedom']);
+        $this->assertLessThan(0.001, $result["pValue"]);
+        $this->assertEquals(4, $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_paired_greater(): void
@@ -1316,7 +1316,7 @@ class StatTest extends TestCase
         $after = [15, 18, 20, 22, 24];
         // before < after, so mean diff is negative; testing "greater" should give large p
         $result = Stat::tTestPaired($before, $after, Alternative::Greater);
-        $this->assertGreaterThan(0.95, $result['pValue']);
+        $this->assertGreaterThan(0.95, $result["pValue"]);
     }
 
     public function test_t_test_paired_less(): void
@@ -1325,7 +1325,7 @@ class StatTest extends TestCase
         $after = [15, 18, 20, 22, 24];
         // before < after, so mean diff is negative; testing "less" should be significant
         $result = Stat::tTestPaired($before, $after, Alternative::Less);
-        $this->assertLessThan(0.001, $result['pValue']);
+        $this->assertLessThan(0.001, $result["pValue"]);
     }
 
     public function test_t_test_paired_with_rounding(): void
@@ -1333,8 +1333,8 @@ class StatTest extends TestCase
         $before = [200, 190, 210, 220, 215, 205, 195, 225];
         $after = [192, 186, 198, 212, 208, 198, 188, 215];
         $result = Stat::tTestPaired($before, $after, round: 3);
-        $this->assertSame(round($result['tStatistic'], 3), $result['tStatistic']);
-        $this->assertSame(round($result['pValue'], 3), $result['pValue']);
+        $this->assertSame(round($result["tStatistic"], 3), $result["tStatistic"]);
+        $this->assertSame(round($result["pValue"], 3), $result["pValue"]);
     }
 
     public function test_t_test_paired_different_lengths_throws(): void
@@ -1373,7 +1373,7 @@ class StatTest extends TestCase
         $sqrt2pi = sqrt(2.0 * M_PI);
         foreach ($data as $xi) {
             $t = (2.5 - $xi) / $h;
-            $sum += exp(-$t * $t / 2.0) / $sqrt2pi;
+            $sum += exp((-$t * $t) / 2.0) / $sqrt2pi;
         }
         $expected = $sum / ($n * $h);
         $this->assertEqualsWithDelta($expected, $density, 1e-10);
@@ -1499,10 +1499,10 @@ class StatTest extends TestCase
     {
         $data = [1.0, 2.0, 3.0, 4.0, 5.0];
         $aliasPairs = [
-            [KdeKernel::Gauss, KdeKernel::Normal],
-            [KdeKernel::Uniform, KdeKernel::Rectangular],
+            [KdeKernel::Gauss,        KdeKernel::Normal],
+            [KdeKernel::Uniform,      KdeKernel::Rectangular],
             [KdeKernel::Epanechnikov, KdeKernel::Parabolic],
-            [KdeKernel::Biweight, KdeKernel::Quartic],
+            [KdeKernel::Biweight,     KdeKernel::Quartic],
         ];
 
         foreach ($aliasPairs as [$alias, $canonical]) {
@@ -2192,35 +2192,35 @@ class StatTest extends TestCase
     {
         $result = Stat::chiSquaredTest([8, 12, 10]);
 
-        $this->assertEqualsWithDelta(0.8, $result['chiSquared'], 1e-12);
-        $this->assertEqualsWithDelta(0.6703200460356393, $result['pValue'], 1e-12);
-        $this->assertSame(2, $result['degreesOfFreedom']);
+        $this->assertEqualsWithDelta(0.8, $result["chiSquared"], 1e-12);
+        $this->assertEqualsWithDelta(0.6703200460356393, $result["pValue"], 1e-12);
+        $this->assertSame(2, $result["degreesOfFreedom"]);
     }
 
     public function test_chi_squared_test_custom_expected(): void
     {
         $result = Stat::chiSquaredTest([18, 32, 50], [20, 30, 50], 4);
 
-        $this->assertSame(0.3333, $result['chiSquared']);
-        $this->assertSame(0.8465, $result['pValue']);
-        $this->assertSame(2, $result['degreesOfFreedom']);
+        $this->assertSame(0.3333, $result["chiSquared"]);
+        $this->assertSame(0.8465, $result["pValue"]);
+        $this->assertSame(2, $result["degreesOfFreedom"]);
     }
 
     public function test_chi_squared_test_equal_counts_has_p_value_one(): void
     {
         $result = Stat::chiSquaredTest([10, 10, 20], [10, 10, 20]);
 
-        $this->assertEqualsWithDelta(0.0, $result['chiSquared'], 1e-12);
-        $this->assertEqualsWithDelta(1.0, $result['pValue'], 1e-12);
+        $this->assertEqualsWithDelta(0.0, $result["chiSquared"], 1e-12);
+        $this->assertEqualsWithDelta(1.0, $result["pValue"], 1e-12);
     }
 
     public function test_chi_squared_test_large_statistic(): void
     {
         $result = Stat::chiSquaredTest([100, 0]);
 
-        $this->assertSame(100.0, $result['chiSquared']);
-        $this->assertLessThan(0.000001, $result['pValue']);
-        $this->assertSame(1, $result['degreesOfFreedom']);
+        $this->assertSame(100.0, $result["chiSquared"]);
+        $this->assertLessThan(0.000001, $result["pValue"]);
+        $this->assertSame(1, $result["degreesOfFreedom"]);
     }
 
     public function test_chi_squared_test_too_few_categories_throws(): void
@@ -2232,7 +2232,7 @@ class StatTest extends TestCase
     public function test_chi_squared_test_non_numeric_observed_throws(): void
     {
         $this->expectException(InvalidDataInputException::class);
-        Stat::chiSquaredTest([10, 'a']);
+        Stat::chiSquaredTest([10, "a"]);
     }
 
     public function test_chi_squared_test_negative_observed_throws(): void
@@ -2272,10 +2272,10 @@ class StatTest extends TestCase
             [6, 9, 17],
         ]);
 
-        $this->assertEqualsWithDelta(0.27157465150403504, $result['chiSquared'], 1e-12);
-        $this->assertEqualsWithDelta(0.873028283380073, $result['pValue'], 1e-12);
-        $this->assertSame(2, $result['degreesOfFreedom']);
-        $this->assertEqualsWithDelta(10.434782608695652, $result['expected'][0][0], 1e-12);
+        $this->assertEqualsWithDelta(0.27157465150403504, $result["chiSquared"], 1e-12);
+        $this->assertEqualsWithDelta(0.873028283380073, $result["pValue"], 1e-12);
+        $this->assertSame(2, $result["degreesOfFreedom"]);
+        $this->assertEqualsWithDelta(10.434782608695652, $result["expected"][0][0], 1e-12);
     }
 
     public function test_chi_squared_independence_with_rounding(): void
@@ -2285,9 +2285,9 @@ class StatTest extends TestCase
             [6, 9, 17],
         ], 4);
 
-        $this->assertSame(0.2716, $result['chiSquared']);
-        $this->assertSame(0.873, $result['pValue']);
-        $this->assertSame(10.4348, $result['expected'][0][0]);
+        $this->assertSame(0.2716, $result["chiSquared"]);
+        $this->assertSame(0.873, $result["pValue"]);
+        $this->assertSame(10.4348, $result["expected"][0][0]);
     }
 
     public function test_chi_squared_independence_requires_two_rows(): void
@@ -2311,7 +2311,7 @@ class StatTest extends TestCase
     public function test_chi_squared_independence_requires_numeric_counts(): void
     {
         $this->expectException(InvalidDataInputException::class);
-        Stat::chiSquaredIndependence([[1, 2], [3, 'a']]);
+        Stat::chiSquaredIndependence([[1, 2], [3, "a"]]);
     }
 
     public function test_chi_squared_independence_requires_positive_total(): void

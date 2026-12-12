@@ -116,8 +116,8 @@ class StatisticTest extends TestCase
     public function test_can_values_to_string(): void
     {
         $s = Statistics::make([1, 2, 3, 4, 4]);
-        $this->assertEquals('1,2,3,4,4', $s->valuesToString(false));
-        $this->assertEquals('1,2,3', $s->valuesToString(3));
+        $this->assertEquals("1,2,3,4,4", $s->valuesToString(false));
+        $this->assertEquals("1,2,3", $s->valuesToString(3));
     }
 
     public function test_calculates_population_standard_deviation(): void
@@ -221,10 +221,10 @@ class StatisticTest extends TestCase
     public function test_can_distinct_numeric_array(): void
     {
         $this->assertEquals([1, 2, 3], Statistics::make([1, 2, 3])->numericalArray());
-        $this->assertEquals([1, '2', 3], Statistics::make([1, '2', 3])->numericalArray());
+        $this->assertEquals([1, "2", 3], Statistics::make([1, "2", 3])->numericalArray());
         $this->assertEquals([], Statistics::make([])->numericalArray());
         $this->expectException(InvalidDataInputException::class);
-        Statistics::make([1, 'some string', 3])->numericalArray();
+        Statistics::make([1, "some string", 3])->numericalArray();
     }
 
     public function test_median_grouped(): void
@@ -350,7 +350,11 @@ class StatisticTest extends TestCase
     {
         $s = Statistics::make([2, 4, 4, 4, 5, 5, 7, 9]);
         [$lower, $upper] = $s->confidenceInterval(confidenceLevel: 0.99, round: 2);
-        [$expectedLower, $expectedUpper] = Stat::confidenceInterval([2, 4, 4, 4, 5, 5, 7, 9], confidenceLevel: 0.99, round: 2);
+        [$expectedLower, $expectedUpper] = Stat::confidenceInterval(
+            [2, 4, 4, 4, 5, 5, 7, 9],
+            confidenceLevel: 0.99,
+            round: 2,
+        );
         $this->assertSame($expectedLower, $lower);
         $this->assertSame($expectedUpper, $upper);
     }
@@ -394,8 +398,8 @@ class StatisticTest extends TestCase
         $s = Statistics::make([2, 4, 4, 4, 5, 5, 7, 9]);
         $result = $s->zTest(3.0);
         $expected = Stat::zTest([2, 4, 4, 4, 5, 5, 7, 9], 3.0);
-        $this->assertEqualsWithDelta($expected['zScore'], $result['zScore'], 1e-10);
-        $this->assertEqualsWithDelta($expected['pValue'], $result['pValue'], 1e-10);
+        $this->assertEqualsWithDelta($expected["zScore"], $result["zScore"], 1e-10);
+        $this->assertEqualsWithDelta($expected["pValue"], $result["pValue"], 1e-10);
     }
 
     public function test_z_test_with_params(): void
@@ -403,8 +407,8 @@ class StatisticTest extends TestCase
         $s = Statistics::make([2, 4, 4, 4, 5, 5, 7, 9]);
         $result = $s->zTest(3.0, Alternative::Greater, round: 4);
         $expected = Stat::zTest([2, 4, 4, 4, 5, 5, 7, 9], 3.0, Alternative::Greater, round: 4);
-        $this->assertSame($expected['zScore'], $result['zScore']);
-        $this->assertSame($expected['pValue'], $result['pValue']);
+        $this->assertSame($expected["zScore"], $result["zScore"]);
+        $this->assertSame($expected["pValue"], $result["pValue"]);
     }
 
     public function test_t_test(): void
@@ -412,9 +416,9 @@ class StatisticTest extends TestCase
         $s = Statistics::make([2, 4, 4, 4, 5, 5, 7, 9]);
         $result = $s->tTest(3.0);
         $expected = Stat::tTest([2, 4, 4, 4, 5, 5, 7, 9], 3.0);
-        $this->assertEqualsWithDelta($expected['tStatistic'], $result['tStatistic'], 1e-10);
-        $this->assertEqualsWithDelta($expected['pValue'], $result['pValue'], 1e-10);
-        $this->assertSame($expected['degreesOfFreedom'], $result['degreesOfFreedom']);
+        $this->assertEqualsWithDelta($expected["tStatistic"], $result["tStatistic"], 1e-10);
+        $this->assertEqualsWithDelta($expected["pValue"], $result["pValue"], 1e-10);
+        $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_with_params(): void
@@ -422,9 +426,9 @@ class StatisticTest extends TestCase
         $s = Statistics::make([2, 4, 4, 4, 5, 5, 7, 9]);
         $result = $s->tTest(3.0, Alternative::Greater, round: 4);
         $expected = Stat::tTest([2, 4, 4, 4, 5, 5, 7, 9], 3.0, Alternative::Greater, round: 4);
-        $this->assertSame($expected['tStatistic'], $result['tStatistic']);
-        $this->assertSame($expected['pValue'], $result['pValue']);
-        $this->assertSame($expected['degreesOfFreedom'], $result['degreesOfFreedom']);
+        $this->assertSame($expected["tStatistic"], $result["tStatistic"]);
+        $this->assertSame($expected["pValue"], $result["pValue"]);
+        $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_two_sample(): void
@@ -436,9 +440,9 @@ class StatisticTest extends TestCase
         $result = $s->tTestTwoSample($data2, Alternative::Greater, round: 4);
         $expected = Stat::tTestTwoSample($data, $data2, Alternative::Greater, round: 4);
 
-        $this->assertSame($expected['tStatistic'], $result['tStatistic']);
-        $this->assertSame($expected['pValue'], $result['pValue']);
-        $this->assertSame($expected['degreesOfFreedom'], $result['degreesOfFreedom']);
+        $this->assertSame($expected["tStatistic"], $result["tStatistic"]);
+        $this->assertSame($expected["pValue"], $result["pValue"]);
+        $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_paired(): void
@@ -450,9 +454,9 @@ class StatisticTest extends TestCase
         $result = $s->tTestPaired($after, Alternative::Greater, round: 4);
         $expected = Stat::tTestPaired($before, $after, Alternative::Greater, round: 4);
 
-        $this->assertSame($expected['tStatistic'], $result['tStatistic']);
-        $this->assertSame($expected['pValue'], $result['pValue']);
-        $this->assertSame($expected['degreesOfFreedom'], $result['degreesOfFreedom']);
+        $this->assertSame($expected["tStatistic"], $result["tStatistic"]);
+        $this->assertSame($expected["pValue"], $result["pValue"]);
+        $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
     }
 
     public function test_t_test_paired_with_numeric_string_data(): void
@@ -465,9 +469,9 @@ class StatisticTest extends TestCase
         $result = $s->tTestPaired($after, Alternative::Greater, round: 4);
         $expected = Stat::tTestPaired($numericBefore, $after, Alternative::Greater, round: 4);
 
-        $this->assertSame($expected['tStatistic'], $result['tStatistic']);
-        $this->assertSame($expected['pValue'], $result['pValue']);
-        $this->assertSame($expected['degreesOfFreedom'], $result['degreesOfFreedom']);
+        $this->assertSame($expected["tStatistic"], $result["tStatistic"]);
+        $this->assertSame($expected["pValue"], $result["pValue"]);
+        $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
     }
 
     public function test_chi_squared_test(): void
@@ -479,8 +483,8 @@ class StatisticTest extends TestCase
         $result = $s->chiSquaredTest($expectedCounts, 4);
         $expected = Stat::chiSquaredTest($data, $expectedCounts, 4);
 
-        $this->assertSame($expected['chiSquared'], $result['chiSquared']);
-        $this->assertSame($expected['pValue'], $result['pValue']);
-        $this->assertSame($expected['degreesOfFreedom'], $result['degreesOfFreedom']);
+        $this->assertSame($expected["chiSquared"], $result["chiSquared"]);
+        $this->assertSame($expected["pValue"], $result["pValue"]);
+        $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
     }
 }

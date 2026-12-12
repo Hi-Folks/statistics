@@ -77,11 +77,15 @@ echo "Mean time:   " . round($mean, 2) . " seconds" . PHP_EOL;
 echo "Median time: " . round($median, 2) . " seconds" . PHP_EOL;
 echo "Std dev:     " . round($std, 2) . " seconds" . PHP_EOL;
 echo "Min: " . $min . "s | Max: " . $max . "s | Range: " . round($range, 2) . "s" . PHP_EOL;
-echo "Quartiles (Q1, Q2, Q3): "
-    . round($quartiles[0], 2) . "s, "
-    . round($quartiles[1], 2) . "s, "
-    . round($quartiles[2], 2) . "s"
-    . PHP_EOL;
+echo
+    "Quartiles (Q1, Q2, Q3): "
+        . round($quartiles[0], 2)
+        . "s, "
+        . round($quartiles[1], 2)
+        . "s, "
+        . round($quartiles[2], 2)
+        . "s"
+        . PHP_EOL;
 echo PHP_EOL;
 
 echo "Observations:" . PHP_EOL;
@@ -126,13 +130,19 @@ echo PHP_EOL . "=== Step 1d: Precision of the Mean (SEM) ===" . PHP_EOL . PHP_EO
 
 $sem = Stat::sem($times, 2);
 echo "SEM: " . $sem . "s" . PHP_EOL;
-echo "95% confidence interval: "
-    . round(Stat::mean($times) - 1.96 * $sem, 2) . "s to "
-    . round(Stat::mean($times) + 1.96 * $sem, 2) . "s"
-    . PHP_EOL;
+echo
+    "95% confidence interval: "
+        . round(Stat::mean($times) - (1.96 * $sem), 2)
+        . "s to "
+        . round(Stat::mean($times) + (1.96 * $sem), 2)
+        . "s"
+        . PHP_EOL;
 echo PHP_EOL;
-echo "With 34 athletes, we estimate the true mean within ~"
-    . round($sem * 1.96, 2) . "s at 95% confidence." . PHP_EOL;
+echo
+    "With 34 athletes, we estimate the true mean within ~"
+        . round($sem * 1.96, 2)
+        . "s at 95% confidence."
+        . PHP_EOL;
 
 // =====================================================================
 // Step 2: Fitting a Normal Distribution
@@ -157,10 +167,22 @@ $target = 113.0;
 $probUnder = $normal->cdfRounded($target, 4);
 $actualUnder = count(array_filter($times, fn(float $t): bool => $t <= $target));
 echo "Q: What is the probability of finishing in " . $target . "s or less?" . PHP_EOL;
-echo "Model:  P(time <= " . $target . "s) = "
-    . round($probUnder * 100, 1) . "%" . PHP_EOL;
-echo "Actual: " . $actualUnder . "/" . count($times)
-    . " = " . round(($actualUnder / count($times)) * 100, 1) . "%" . PHP_EOL;
+echo
+    "Model:  P(time <= "
+        . $target
+        . "s) = "
+        . round($probUnder * 100, 1)
+        . "%"
+        . PHP_EOL;
+echo
+    "Actual: "
+        . $actualUnder
+        . "/"
+        . count($times)
+        . " = "
+        . round(($actualUnder / count($times)) * 100, 1)
+        . "%"
+        . PHP_EOL;
 echo "(the gap shows the effect of skewness on the normal model)" . PHP_EOL;
 echo PHP_EOL;
 echo "PDF at " . $target . "s = " . $normal->pdfRounded($target, 6) . PHP_EOL;
@@ -180,11 +202,12 @@ echo "Slowest 20% (above):      " . $slowThreshold . " seconds" . PHP_EOL;
 // =====================================================================
 echo PHP_EOL . "=== Step 5: Z-scores ===" . PHP_EOL . PHP_EOL;
 
-echo str_pad("Athlete", 30)
-    . str_pad("Time", 10)
-    . str_pad("Z-score", 10)
-    . "Tier"
-    . PHP_EOL;
+echo
+    str_pad("Athlete", 30)
+        . str_pad("Time", 10)
+        . str_pad("Z-score", 10)
+        . "Tier"
+        . PHP_EOL;
 echo str_repeat("-", 65) . PHP_EOL;
 
 $tierDefinitions = [
@@ -209,11 +232,12 @@ foreach ($results as $r) {
     $z = $normal->zscoreRounded($time, 2);
     $zFormatted = ($z >= 0 ? "+" : "") . number_format($z, 2);
 
-    echo str_pad($r["name"], 30)
-        . str_pad(number_format($time, 2) . "s", 10)
-        . str_pad($zFormatted, 10)
-        . $tier
-        . PHP_EOL;
+    echo
+        str_pad($r["name"], 30)
+            . str_pad(number_format($time, 2) . "s", 10)
+            . str_pad($zFormatted, 10)
+            . $tier
+            . PHP_EOL;
 }
 
 // =====================================================================
@@ -295,10 +319,13 @@ echo PHP_EOL . "=== Step 7: Frequency Table (1-second bins) ===" . PHP_EOL . PHP
 
 $freqTable = Freq::frequencyTableBySize($times, 1);
 foreach ($freqTable as $class => $count) {
-    echo str_pad($class . "s", 8)
-        . str_repeat("*", $count)
-        . " (" . $count . ")"
-        . PHP_EOL;
+    echo
+        str_pad($class . "s", 8)
+            . str_repeat("*", $count)
+            . " ("
+            . $count
+            . ")"
+            . PHP_EOL;
 }
 
 // =====================================================================
@@ -371,12 +398,23 @@ foreach ($results as $i => $r) {
     $stream->add($r["time"]);
 
     if (in_array($i + 1, [5, 10, 20, 34])) {
-        echo "After " . str_pad($stream->count(), 2) . " athletes: "
-            . "mean=" . $stream->mean(2) . "s, "
-            . "stdev=" . $stream->stdev(2) . "s, "
-            . "min=" . $stream->min() . "s, "
-            . "max=" . $stream->max() . "s"
-            . PHP_EOL;
+        echo
+            "After "
+                . str_pad($stream->count(), 2)
+                . " athletes: "
+                . "mean="
+                . $stream->mean(2)
+                . "s, "
+                . "stdev="
+                . $stream->stdev(2)
+                . "s, "
+                . "min="
+                . $stream->min()
+                . "s, "
+                . "max="
+                . $stream->max()
+                . "s"
+                . PHP_EOL;
     }
 }
 
@@ -392,10 +430,20 @@ echo PHP_EOL . "=== Model Limitations ===" . PHP_EOL . PHP_EOL;
 
 echo "The normal model is a useful approximation, but this data is" . PHP_EOL;
 echo "right-skewed (skewness: " . Stat::skewness($times, 2) . "). Signs of misfit:" . PHP_EOL;
-echo "- Model median (" . $normal->getMedianRounded(2)
-    . "s) differs from actual median (" . round($median, 2) . "s)" . PHP_EOL;
-echo "- Model P(time <= 113s) = " . round($normal->cdf(113.0) * 100, 1)
-    . "%, actual = " . round((count(array_filter($times, fn(float $t): bool => $t <= 113.0)) / count($times)) * 100, 1) . "%" . PHP_EOL;
+echo
+    "- Model median ("
+        . $normal->getMedianRounded(2)
+        . "s) differs from actual median ("
+        . round($median, 2)
+        . "s)"
+        . PHP_EOL;
+echo
+    "- Model P(time <= 113s) = "
+        . round($normal->cdf(113.0) * 100, 1)
+        . "%, actual = "
+        . round((count(array_filter($times, fn(float $t): bool => $t <= 113.0)) / count($times)) * 100, 1)
+        . "%"
+        . PHP_EOL;
 echo "- Kurtosis (" . Stat::kurtosis($times, 2) . ") >> 0 — heavier tails than normal" . PHP_EOL;
 echo PHP_EOL;
 echo "For this dataset, robust measures (trimmed mean, IQR outliers," . PHP_EOL;

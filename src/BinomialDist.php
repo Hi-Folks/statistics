@@ -44,6 +44,51 @@ class BinomialDist
         return $this->trials * $this->probability * (1.0 - $this->probability);
     }
 
+    /**
+     * Generate independent binomial outcomes using a private random engine.
+     *
+     * @return list<int> Each entry is a success count between 0 and trials.
+     * @throws InvalidDataInputException If the number of samples is less than 1.
+     */
+    public function samples(int $n, ?int $seed = null): array
+    {
+        if ($n < 1) {
+            throw new InvalidDataInputException("Number of samples must be at least 1.");
+        }
+        if ($this->trials === 0 || $this->probability === 0.0) {
+            return array_fill(0, $n, 0);
+        }
+        if ($this->probability === 1.0) {
+            return array_fill(0, $n, $this->trials);
+        }
+
+        $random = new \Random\Randomizer(new \Random\Engine\Mt19937($seed));
+        $samples = [];
+        for ($i = 0; $i < $n; $i++) {
+            $successes = 0;
+            for ($trial = 0; $trial < $this->trials; $trial++) {
+                // Compare random bits with the binary expansion of p. Unlike
+                // a fixed-width random float, this also handles very small p.
+                $remaining = $this->probability;
+                do {
+                    $remaining *= 2.0;
+                    $probabilityBit = (int) $remaining;
+                    $remaining -= $probabilityBit;
+                    $randomBit = $random->getInt(0, 1);
+                    if ($randomBit !== $probabilityBit) {
+                        if ($randomBit < $probabilityBit) {
+                            $successes++;
+                        }
+                        break;
+                    }
+                } while ($remaining > 0.0);
+            }
+            $samples[] = $successes;
+        }
+
+        return $samples;
+    }
+
     /** Probability of exactly $successes successes, or zero outside the support. */
     public function pmf(int $successes): float
     {

@@ -160,7 +160,7 @@ The following APIs are illustrative and should be reviewed before each change.
 - [x] **R8: effect sizes.** `Stat::cohensH(float $proportionA, float $proportionB): float`
   and `Stat::cramersV(array $table): float`. Define validation and any bias
   correction. Document interpretation alongside uncertainty.
-- [ ] **R9: sample size for two proportions.**
+- [x] **R9: sample size for two proportions.**
   `Stat::sampleSizeTwoProportions(float $proportionA, float $proportionB, float $alpha = 0.05, float $power = 0.8, Alternative $alternative = Alternative::TwoSided): int`.
   Choose and document the model and reference method, allocation ratio,
   assumptions and upward rounding. Check the requested 30% vs 45% and 13%

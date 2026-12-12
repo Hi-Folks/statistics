@@ -1,22 +1,22 @@
 # Changelog
 
-# 1.6.0 - WIP
-- Check for support of PHP 8.6
-- Add `proportionConfidenceInterval()` with Wilson score intervals
-- Add exact Clopper–Pearson proportion confidence intervals
-- Add two-sample proportion comparisons using z and Fisher exact tests
-- Add proportion shrinkage toward a chosen prior
-- Add risk and odds ratios for two proportions
-- Add Holm, Bonferroni, and Benjamini–Hochberg p-value adjustments
-- Add percentile bootstrap confidence intervals for custom statistics
-- Add the Mann–Whitney U test for independent samples
-- Add Cohen's h and Cramér's V effect sizes
-- Add sample-size planning for two independent proportions
-- Add a binomial distribution with PMF and CDF
-- Add reproducible random sampling for the binomial distribution
-- Add Student t confidence intervals for a mean
-- Improve Student t inverse CDF accuracy in extreme tails
-- Add Kaplan–Meier survival estimates for right-censored observations
+## 1.6.0 - 2026-12-12
+- Add Wilson and exact Clopper–Pearson confidence intervals for a proportion with `proportionConfidenceInterval()`
+- Add `proportionTestTwoSample()` to compare two proportions with a z-test or Fisher's exact test
+- Add `shrinkProportion()` to adjust an observed proportion toward a chosen prior
+- Add `proportionRiskRatio()` and `proportionOddsRatio()` with approximate confidence intervals
+- Add `adjustPValues()` with Holm, Bonferroni, and Benjamini–Hochberg methods
+- Add percentile bootstrap confidence intervals for custom statistics with `bootstrapConfidenceInterval()`
+- Add `mannWhitneyU()` to compare two independent samples
+- Add Cohen's h and Cramér's V effect sizes with `cohensH()` and `cramersV()`
+- Add `sampleSizeTwoProportions()` for planning two-proportion comparisons
+- Add `BinomialDist` with PMF, CDF, mean, variance, and seeded random sampling
+- Add `tConfidenceInterval()` for a mean to `Stat` and `Statistics`
+- Add `KaplanMeier` and `Stat::kaplanMeier()` for right-censored observations
+- Improve `StudentT::invCdf()` accuracy in extreme tails and for large degrees of freedom
+- Fix numeric-string handling in `Statistics::rank()` and `Statistics::tTestPaired()`
+- Add PHP 8.6 to the test and static-analysis workflows
+- Replace PHP CS Fixer with Mago for development formatting
 
 ## 1.5.2 - 2026-05-13
 - Adding `kendallTau()` method for Kendall tau-b rank correlation with tie handling

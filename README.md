@@ -115,6 +115,7 @@ The various mathematical statistics are listed below:
 | `adjustPValues()` | adjust p-values for multiple comparisons |
 | `bootstrapConfidenceInterval()` | percentile bootstrap confidence interval for a statistic |
 | `mannWhitneyU()` | compare values from two independent samples using the Mann–Whitney U test |
+| `sampleSizeTwoProportions()` | estimate the required equal sample size for comparing two proportions |
 | `cohensH()` | signed effect size for the difference between two proportions |
 | `cramersV()` | strength of association between two categorical variables |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
@@ -891,6 +892,50 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### Stat::sampleSizeTwoProportions() — How many observations do two groups need?
+
+Before comparing two proportions, you can estimate how many observations you
+need to have a chosen chance of detecting a particular difference. For example,
+suppose you want to compare two quiz versions and plan for a pass proportion of
+30% in one group and 45% in the other:
+
+```php
+$perGroup = Stat::sampleSizeTwoProportions(0.30, 0.45);
+// 163 observations per group, or 326 in total
+```
+
+By default this plans a **two-sided** test with a 5% significance level and
+80% power. Power is the chance of rejecting the equal-proportions hypothesis
+when the true proportions are the two values specified. It is not a guarantee
+that a particular study will find a difference.
+
+```php
+use HiFolks\Statistics\Enums\Alternative;
+
+$perGroup = Stat::sampleSizeTwoProportions(
+    0.45,
+    0.30,
+    alpha: 0.05,
+    power: 0.8,
+    alternative: Alternative::Greater,
+);
+// 128 observations per group, for the one-sided question A > B
+```
+
+The method uses a normal approximation for a two-proportion z-test with
+independent binomial observations and **equal group sizes**. It uses pooled
+variance under the null hypothesis and unpooled variance under the alternative,
+without a continuity correction. It returns the smallest whole number per group
+whose *approximated* power meets the target. Other methods may give different
+results, and this approximation can be inaccurate for small samples or very
+rare outcomes. The calculation does not allow for dropouts or missing data.
+
+Proportions must be finite, distinct, and strictly between 0 and 1. For a
+one-sided test their order must match the chosen alternative. `alpha` must be
+between `1e-12` and 0.5 (excluding 0.5); `power` must be greater than `alpha`
+and at most `1 - 1e-12`. Requests requiring more than one billion observations
+per group, or invalid parameters, throw `InvalidDataInputException`.
 
 #### Stat::cohensH() and Stat::cramersV() — How large is an effect?
 

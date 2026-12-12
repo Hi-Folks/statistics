@@ -3092,6 +3092,105 @@ class Stat
     }
 
     /**
+     * Estimate the sample size per group for a two-proportion z-test.
+     *
+     * Assumes independent binomial observations, equal group sizes, pooled
+     * variance under the null and unpooled variance under the alternative.
+     * Uses a normal power approximation without a continuity correction.
+     *
+     * @throws InvalidDataInputException If parameters are invalid or the required size exceeds one billion per group.
+     */
+    public static function sampleSizeTwoProportions(
+        float $proportionA,
+        float $proportionB,
+        float $alpha = 0.05,
+        float $power = 0.8,
+        Alternative $alternative = Alternative::TwoSided,
+    ): int {
+        if (
+            !is_finite($proportionA)
+            || !is_finite($proportionB)
+            || $proportionA <= 0.0
+            || $proportionA >= 1.0
+            || $proportionB <= 0.0
+            || $proportionB >= 1.0
+            || $proportionA === $proportionB
+        ) {
+            throw new InvalidDataInputException("Proportions must be finite, distinct, and strictly between 0 and 1.");
+        }
+        if (
+            !is_finite($alpha)
+            || $alpha < 1e-12
+            || $alpha >= 0.5
+            || !is_finite($power)
+            || $power <= $alpha
+            || $power > (1.0 - 1e-12)
+        ) {
+            throw new InvalidDataInputException(
+                "Alpha must be in [1e-12, 0.5), and power must be above alpha and at most 1 - 1e-12.",
+            );
+        }
+        $difference = $proportionA - $proportionB;
+        if (
+            $alternative === Alternative::Greater && $difference <= 0.0
+            || $alternative === Alternative::Less && $difference >= 0.0
+        ) {
+            throw new InvalidDataInputException(
+                "The proposed proportions must match the direction of the one-sided alternative.",
+            );
+        }
+
+        $pooled = ($proportionA + $proportionB) / 2.0;
+        $nullVariance = 2.0 * $pooled * (1.0 - $pooled);
+        $alternativeVariance = ($proportionA * (1.0 - $proportionA)) + ($proportionB * (1.0 - $proportionB));
+        $criticalTail = $alternative === Alternative::TwoSided ? $alpha / 2.0 : $alpha;
+        $critical = -(new NormalDist(0.0, 1.0))->invCdf($criticalTail);
+        $calculatePower = static function (int $size) use (
+            $difference,
+            $nullVariance,
+            $alternativeVariance,
+            $critical,
+            $alternative,
+        ): float {
+            $effect = $difference * sqrt($size);
+            $threshold = $critical * sqrt($nullVariance);
+            $deviation = sqrt($alternativeVariance);
+            $survival = static function (float $z): float {
+                $tail = self::chiSquaredSurvival($z * $z, 1) / 2.0;
+
+                return $z >= 0.0 ? $tail : 1.0 - $tail;
+            };
+
+            return match ($alternative) {
+                Alternative::Greater => $survival(($threshold - $effect) / $deviation),
+                Alternative::Less => $survival(($threshold + $effect) / $deviation),
+                Alternative::TwoSided => $survival(($threshold - $effect) / $deviation)
+                    + $survival(($threshold + $effect) / $deviation),
+            };
+        };
+
+        $maxSize = 1000000000;
+        $high = 1;
+        while ($high < $maxSize && $calculatePower($high) < $power) {
+            $high = min($maxSize, $high * 2);
+        }
+        if ($calculatePower($high) < $power) {
+            throw new InvalidDataInputException("Required sample size exceeds 1,000,000,000 observations per group.");
+        }
+        $low = 1;
+        while ($low < $high) {
+            $mid = $low + intdiv($high - $low, 2);
+            if ($calculatePower($mid) >= $power) {
+                $high = $mid;
+            } else {
+                $low = $mid + 1;
+            }
+        }
+
+        return $low;
+    }
+
+    /**
      * Signed Cohen's h for two proportions, calculated as A minus B.
      *
      * @throws InvalidDataInputException If a proportion is non-finite or outside [0, 1].

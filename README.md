@@ -108,6 +108,7 @@ The various mathematical statistics are listed below:
 | `exponentialRegression()` | exponential regression — fits `y = a × e^(b×x)`, useful for exponential growth or decay |
 | `rSquared()` | coefficient of determination (R²) — proportion of variance explained by linear regression |
 | `confidenceInterval()` | confidence interval for the mean using the normal (z) distribution |
+| `proportionConfidenceInterval()` | Wilson or exact Clopper–Pearson confidence interval for a proportion |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
 | `tTest()` | one-sample t-test — like z-test but appropriate for small samples where the population standard deviation is unknown |
 | `tTestTwoSample()` | two-sample independent t-test (Welch's) — compares the means of two independent groups without assuming equal variances |
@@ -825,6 +826,57 @@ $r2 = Stat::rSquared($logX, $logY);
 $logY = array_map(fn($v) => log($v), $y);
 $r2 = Stat::rSquared($x, $logY);
 ```
+
+#### What range is plausible for a proportion?
+
+A proportion tells you how often an outcome occurred, such as the fraction of
+survey respondents who answered yes. A confidence interval shows how uncertain
+an estimate of the wider population's proportion is. Use it for yes/no or
+success/failure outcomes when the observations are independent and the sample
+is appropriate for the population you want to understand.
+
+For example, 5 yes answers out of 10 and 50 out of 100 both give an observed
+proportion of 50%. The 95% Wilson interval is approximately **24% to 76%** for
+the smaller sample and **40% to 60%** for the larger one. The larger sample
+gives a more precise estimate. If nobody in a sample of 10 answers yes, the
+observed proportion is 0%, but the interval still extends to about 28%: a
+small sample alone does not establish that the population proportion is zero.
+
+If 81 of 263 independently sampled survey responses have a particular answer,
+the observed proportion is about 30.8%. A Wilson score interval provides a
+confidence interval for the underlying proportion:
+
+```php
+$result = Stat::proportionConfidenceInterval(81, 263);
+
+// $result['proportion'] ≈ 0.3080
+// $result['lower']      ≈ 0.2553
+// $result['upper']      ≈ 0.3662
+```
+
+The default confidence level is 95%; pass `confidenceLevel: 0.90` for a 90%
+interval. Results are fractions, not percentages. Wilson intervals also handle
+zero successes and all successes. This method assumes independent trials with a
+common probability of success. In repeated sampling under these assumptions,
+the interval procedure has approximately the requested coverage; it does not
+assign a probability to the fixed underlying proportion.
+
+For an exact Clopper–Pearson interval, select the `exact` method:
+
+```php
+$exact = Stat::proportionConfidenceInterval(81, 263, method: 'exact');
+// $exact['lower'] ≈ 0.2527; $exact['upper'] ≈ 0.3676
+```
+
+Clopper–Pearson avoids a normal approximation and is often more conservative:
+its intervals can be wider than necessary to reach the requested coverage.
+Wilson is the default for a shorter interval with good coverage in many cases.
+Both methods require independent trials with a common success probability.
+Counts must satisfy `0 <= successes <= total` and `total > 0`; invalid inputs
+or methods throw `InvalidDataInputException`.
+
+See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
+for a comparison of small and larger samples.
 
 #### Stat::confidenceInterval( array $data, float $confidenceLevel = 0.95, ?int $round = null )
 Return the confidence interval for the mean using the normal (z) distribution.

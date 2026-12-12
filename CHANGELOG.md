@@ -6,6 +6,7 @@
 - Add exact Clopper–Pearson proportion confidence intervals
 - Add two-sample proportion comparisons using z and Fisher exact tests
 - Add proportion shrinkage toward a chosen prior
+- Add Kaplan–Meier survival estimates for right-censored observations
 
 ## 1.5.2 - 2026-05-13
 - Adding `kendallTau()` method for Kendall tau-b rank correlation with tie handling

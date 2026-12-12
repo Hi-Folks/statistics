@@ -111,6 +111,7 @@ The various mathematical statistics are listed below:
 | `proportionConfidenceInterval()` | Wilson or exact Clopper–Pearson confidence interval for a proportion |
 | `proportionTestTwoSample()` | compare two independent proportions with a confidence interval and p-value |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
+| `kaplanMeier()` | estimate a survival table and median from right-censored observations |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
 | `tTest()` | one-sample t-test — like z-test but appropriate for small samples where the population standard deviation is unknown |
 | `tTestTwoSample()` | two-sample independent t-test (Welch's) — compares the means of two independent groups without assuming equal variances |
@@ -1667,6 +1668,61 @@ $t->invCdf(0.975);  // ≈ 2.228 (critical value for 95% two-sided test)
 $t->invCdf(0.5);    // 0.0 (median)
 $t->invCdfRounded(0.975, 3); // 2.228
 ```
+
+## `KaplanMeier` class
+
+### How long does it take when some observations are still incomplete?
+
+Suppose you observe seeds until they sprout, but some have not sprouted when
+observation ends. Calculating the median only for seeds that sprouted leaves
+out the ones that were still being observed. Kaplan–Meier uses both observed
+sprouting times and the last observation times of seeds that did not sprout.
+Those incomplete observations are called **right-censored**.
+
+```php
+use HiFolks\Statistics\KaplanMeier;
+
+// Times in days. true means sprouted; false means still unsprouted when last observed.
+$estimate = new KaplanMeier([1, 2, 2, 3], [true, true, false, false]);
+
+$table = $estimate->survivalTable();
+// time  atRisk  events  censored  survival
+// 1     4       1       0         0.75
+// 2     3       1       1         0.50
+// 3     1       0       1         0.50
+
+$median = $estimate->median(); // 2 days
+```
+
+You can also use the static method to get both results in one call:
+
+```php
+use HiFolks\Statistics\Stat;
+
+$result = Stat::kaplanMeier([1, 2, 2, 3], [true, true, false, false]);
+// $result['table'] contains the survival table; $result['median'] is 2.
+```
+
+Each row gives the number still under observation immediately before that time,
+the events and censoring at that time, and the estimated share that has not yet
+experienced the event. Rows include times when observations are only censored;
+the estimate stays unchanged at those times. When events and censoring share a
+time, censored observations remain at risk for the events at that time.
+
+The median is the first observed time at which the estimated share without the
+event is **at most 50%**. If it never reaches 50%, `median()` returns `null`;
+this does not mean the median is zero or that the event can never happen.
+
+Provide nonempty lists of equal length: finite nonnegative numbers for
+durations, and booleans for event indicators (`true` for an event, `false` for
+right-censoring). Time zero is allowed. Invalid inputs throw
+`InvalidDataInputException`.
+
+The estimate assumes independent observations and censoring that is independent
+of event times within the group. Record each censored observation's actual last
+observation time. A different outcome that prevents the event is a competing
+event, not automatically ordinary censoring; Kaplan–Meier alone does not estimate
+the unconditional probability of the event in that setting.
 
 ## StreamingStat (Experimental)
 

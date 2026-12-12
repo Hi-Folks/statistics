@@ -2179,6 +2179,21 @@ class Stat
     }
 
     /**
+     * Estimate time to an event from right-censored observations.
+     *
+     * @param array<mixed> $durations List of finite nonnegative observation times.
+     * @param array<mixed> $events List of booleans: true for an event, false for censoring.
+     * @return array{table: list<array{time: int|float, atRisk: int, events: int, censored: int, survival: float}>, median: int|float|null}
+     * @throws InvalidDataInputException If inputs are empty, mismatched, or invalid.
+     */
+    public static function kaplanMeier(array $durations, array $events): array
+    {
+        $estimate = new KaplanMeier($durations, $events);
+
+        return ["table" => $estimate->survivalTable(), "median" => $estimate->median()];
+    }
+
+    /**
      * Estimate a binomial proportion with a Wilson or exact Clopper–Pearson interval.
      *
      * The exact method supports at most one billion trials. Both methods accept

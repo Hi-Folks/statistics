@@ -1,8 +1,8 @@
 # Roadmap: proportions, comparisons, and trustworthy estimates
 
 This roadmap records a proposed extension of the statistics library. It is a
-plan; checked items have been implemented. The next planned feature is R7,
-Kaplan–Meier survival estimation, as a separate change.
+plan; checked items have been implemented. After R7, review the subsequent
+candidates and select the next feature as a separate change.
 
 ## Scope and principles
 
@@ -123,14 +123,15 @@ Proposed API:
 $estimate = new KaplanMeier($durations, $events);
 $estimate->survivalTable(); // time, atRisk, events, censored, survival
 $estimate->median();        // float|null; null if not reached
+$result = Stat::kaplanMeier($durations, $events); // table and median
 ```
 
-- [ ] Define accepted duration/event inputs, ordering of events and censoring
+- [x] Define accepted duration/event inputs, ordering of events and censoring
   at tied times, time zero, and median conventions.
-- [ ] Verify every published step and median of the Gehan leukemia dataset
+- [x] Verify every published step and median of the Gehan leukemia dataset
   (survival ≈ 0.857 at 6, ≈ 0.448 at 23, median 23), as well as ties,
   all-censored data, invalid input, and a median that is not reached.
-- [ ] Document non-informative censoring and the observation period. In CRM
+- [x] Document non-informative censoring and the observation period. In CRM
   examples, a lost deal can be a competing outcome, not simply an open deal;
   ordinary Kaplan–Meier is not automatically an unconditional probability of
   winning. Leave log-rank and competing-risks methods for separate work.

@@ -2179,6 +2179,72 @@ class Stat
     }
 
     /**
+     * Estimate a two-sided percentile bootstrap confidence interval.
+     *
+     * The statistic receives a list and must return a finite int or float. Each
+     * resample has the same size as the input and is drawn with replacement.
+     * The optional seed initializes a private PHP 8.2 Mt19937 engine.
+     *
+     * @param array<mixed> $data At least two observations.
+     * @param callable(array<mixed>): mixed $statistic Statistic applied to a sample.
+     * @return array{estimate: float, lower: float, upper: float}
+     * @throws InvalidDataInputException If input, confidence, or a statistic result is invalid.
+     */
+    public static function bootstrapConfidenceInterval(
+        array $data,
+        callable $statistic,
+        int $resamples = 10000,
+        float $confidenceLevel = 0.95,
+        ?int $seed = null,
+    ): array {
+        $sample = array_values($data);
+        $count = count($sample);
+        if ($count < 2) {
+            throw new InvalidDataInputException("Bootstrap requires at least two observations.");
+        }
+        if ($resamples < 2) {
+            throw new InvalidDataInputException("Bootstrap requires at least two resamples.");
+        }
+        if (!is_finite($confidenceLevel) || $confidenceLevel < 1e-12 || $confidenceLevel > (1.0 - 1e-12)) {
+            throw new InvalidDataInputException("Confidence level must be between 1e-12 and 1 - 1e-12 inclusive.");
+        }
+
+        $calculate = static function (array $values) use ($statistic): float {
+            $value = $statistic($values);
+            if (!is_int($value) && !is_float($value) || !is_finite($value)) {
+                throw new InvalidDataInputException("The bootstrap statistic must return a finite number.");
+            }
+
+            return (float) $value;
+        };
+
+        $estimate = $calculate($sample);
+        $random = new \Random\Randomizer(new \Random\Engine\Mt19937($seed));
+        $estimates = [];
+        for ($i = 0; $i < $resamples; $i++) {
+            $draw = [];
+            for ($j = 0; $j < $count; $j++) {
+                $draw[] = $sample[$random->getInt(0, $count - 1)];
+            }
+            $estimates[] = $calculate($draw);
+        }
+        sort($estimates, SORT_NUMERIC);
+
+        // Linear interpolation at rank p * (n - 1), as used by NumPy/SciPy.
+        $quantile = static function (float $p) use ($estimates, $resamples): float {
+            $rank = $p * ($resamples - 1);
+            $lower = (int) floor($rank);
+            $upper = (int) ceil($rank);
+            $fraction = $rank - $lower;
+
+            return ((1.0 - $fraction) * $estimates[$lower]) + ($fraction * $estimates[$upper]);
+        };
+        $tail = (1.0 - $confidenceLevel) / 2.0;
+
+        return ["estimate" => $estimate, "lower" => $quantile($tail), "upper" => $quantile(1.0 - $tail)];
+    }
+
+    /**
      * Adjust p-values for multiple comparisons, preserving their keys and order.
      *
      * @param array<mixed> $pValues Numeric finite p-values between 0 and 1.

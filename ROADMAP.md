@@ -149,7 +149,7 @@ The following APIs are illustrative and should be reviewed before each change.
   Include Bonferroni, Holm, and Benjamini–Hochberg; preserve input order,
   document error-control assumptions, and verify `[0.01, 0.04, 0.03, 0.005]`
   produces `[0.03, 0.06, 0.06, 0.02]` with Holm.
-- [ ] **R5: bootstrap confidence intervals.**
+- [x] **R5: bootstrap confidence intervals.**
   `Stat::bootstrapConfidenceInterval(array $data, callable $statistic, int $resamples = 10000, float $confidenceLevel = 0.95, ?int $seed = null): array`.
   Start with a clearly identified percentile method, document its limitations,
   use reproducible isolated randomness, and verify against fixed references.

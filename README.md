@@ -113,6 +113,7 @@ The various mathematical statistics are listed below:
 | `proportionRiskRatio()` | compare two proportions as a risk ratio with a confidence interval |
 | `proportionOddsRatio()` | compare two proportions as an odds ratio with a confidence interval |
 | `adjustPValues()` | adjust p-values for multiple comparisons |
+| `bootstrapConfidenceInterval()` | percentile bootstrap confidence interval for a statistic |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
 | `kaplanMeier()` | estimate a survival table and median from right-censored observations |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
@@ -887,6 +888,50 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### How uncertain is an estimated median or another statistic?
+
+A bootstrap interval estimates uncertainty by repeatedly drawing new samples
+from the observations you already have, **with replacement**. It calculates the
+statistic for each sample, then uses the percentiles of those results as the
+interval bounds. It can be useful for medians and other statistics when a
+simple interval formula is not available.
+
+```php
+$measurements = [12, 14, 15, 17, 18, 19, 21, 22, 24, 27];
+$result = Stat::bootstrapConfidenceInterval(
+    $measurements,
+    Stat::median(...),
+    resamples: 10000,
+    confidenceLevel: 0.95,
+    seed: 42,
+);
+
+// $result['estimate']: median of the original observations
+// $result['lower'] and $result['upper']: percentile interval bounds
+```
+
+You can pass a custom callable instead of `Stat::median(...)`. It receives a
+reindexed list of observations and must return a finite integer or float for
+the original sample and every resample. Input can contain any observations the
+callable understands; provide at least two observations and two resamples.
+Confidence levels must be between `1e-12` and `1 - 1e-12`, inclusive. Invalid
+inputs or statistic results throw `InvalidDataInputException`; exceptions from
+the callable propagate to the caller.
+
+The optional seed makes the draws repeatable using a private PHP Mt19937 random
+engine. It does not change PHP's global `mt_rand()` state. The interval uses
+linear interpolation at the requested percentiles; it does not use this
+package's `percentile()` convention. The calculation stores all resample
+statistics and evaluates the callable once for the original sample and once
+per resample, so more resamples take more time and memory.
+
+Bootstrap intervals assume the observations are independent and representative
+of the population of interest. Resampling cannot fix a biased sample, and the
+percentile method can have poor coverage for small samples or some statistics.
+Repeated or constant values can produce a zero-width interval; this does not
+prove there is no uncertainty. Results also vary with the random draws and the
+number of resamples.
 
 #### How should I interpret several statistical tests together?
 

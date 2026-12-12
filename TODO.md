@@ -8,7 +8,7 @@ For the proposed proportions, comparisons, and survival analysis work, see
 - `ChiSquaredDist`
   - Include `pdf()`, `cdf()`, `invCdf()` if practical, mean, variance.
 - `BinomialDist`
-  - Include `pmf()`, `cdf()`, mean, variance, samples.
+  - Consider adding random sampling; PMF, CDF, mean, and variance are implemented.
 - `PoissonDist`
   - Include `pmf()`, `cdf()`, mean, variance, samples.
 - `ExponentialDist`

@@ -1574,6 +1574,38 @@ Array
  */
 
 ```
+## `BinomialDist` class
+
+### How likely is a number of successes?
+
+A binomial distribution models the number of successes in a fixed number of
+independent yes/no trials, when every trial has the same chance of success. For
+example, suppose you flip a fair coin 10 times and count the heads:
+
+```php
+use HiFolks\Statistics\BinomialDist;
+
+$coin = new BinomialDist(trials: 10, probability: 0.5);
+
+$coin->pmf(3);       // 0.1171875: probability of exactly 3 heads
+$coin->cdf(3);       // 0.171875: probability of 3 or fewer heads
+$coin->getMean();    // 5.0: expected number of heads
+$coin->getVariance(); // 2.5
+```
+
+`getTrials()` and `getProbability()` return the constructor parameters. The
+number of trials must be an integer from 0 to 1,000,000, inclusive; probability
+must be a finite number between 0 and 1, inclusive. Invalid parameters throw
+`InvalidDataInputException`. For a success count outside the possible range,
+`pmf()` returns zero; `cdf()` returns zero below zero and one at or above the
+number of trials. Both methods accept integer success counts.
+
+The calculations use floating-point arithmetic. Extremely small probabilities
+can underflow to zero, and a CDF close to one can round to one. The implementation
+uses loops whose work can grow with the number of trials, so repeated calls on
+large distributions can take longer. If trials influence each other, or their
+success probabilities differ, the binomial model may not fit the situation.
+
 ## `NormalDist` class
 
 The `NormalDist` class provides an easy way to work with normal distributions in PHP. It allows you to calculate probabilities and densities for a given mean (μ\muμ) and standard deviation (σ\sigmaσ).

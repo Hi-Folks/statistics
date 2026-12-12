@@ -165,10 +165,12 @@ The following APIs are illustrative and should be reviewed before each change.
   Choose and document the model and reference method, allocation ratio,
   assumptions and upward rounding. Check the requested 30% vs 45% and 13%
   vs 15% examples against that exact method before making them test fixtures.
-- [ ] **R11: distributions.** Add `BinomialDist` (`pmf`, `cdf`) and `BetaDist`
-  (`pdf`, `cdf`, `invCdf`) only as justified by a concrete feature. Test
-  numerical accuracy and tails independently; avoid duplicating special
-  functions already present privately in `StudentT` and `Stat`.
+- [x] **R11: binomial distribution.** Add `BinomialDist` (`pmf`, `cdf`, mean,
+  variance) with independently checked numerical accuracy and tail behavior.
+- [ ] **R11: beta distribution.** Consider `BetaDist` (`pdf`, `cdf`, `invCdf`)
+  when justified by a concrete feature. Test numerical accuracy and tails
+  independently; consider the special functions already private to `StudentT`
+  and `Stat` before adding more implementations.
 
 ## Separate follow-up and exclusions
 

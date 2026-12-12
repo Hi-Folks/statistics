@@ -153,7 +153,7 @@ The following APIs are illustrative and should be reviewed before each change.
   `Stat::bootstrapConfidenceInterval(array $data, callable $statistic, int $resamples = 10000, float $confidenceLevel = 0.95, ?int $seed = null): array`.
   Start with a clearly identified percentile method, document its limitations,
   use reproducible isolated randomness, and verify against fixed references.
-- [ ] **R6: Mann–Whitney U.**
+- [x] **R6: Mann–Whitney U.**
   `Stat::mannWhitneyU(array $a, array $b, Alternative $alternative = Alternative::TwoSided, string $method = 'auto'): array`.
   Specify exact/asymptotic methods, ties, continuity correction and returned U.
   Explain assumptions needed to interpret the result as a median difference.

@@ -2179,6 +2179,137 @@ class Stat
     }
 
     /**
+     * Compare two independent samples using the Mann–Whitney U test.
+     *
+     * Auto selects exact for untied samples with one group of at most 8 and
+     * at most 40 total observations; otherwise it selects asymptotic. Exact
+     * rejects ties and samples over 40 observations. The asymptotic method
+     * corrects for ties and uses a continuity correction of 0.5.
+     *
+     * @param array<mixed> $a Nonempty sample of finite numbers.
+     * @param array<mixed> $b Nonempty sample of finite numbers.
+     * @return array{uStatistic: float, pValue: float, method: string}
+     * @throws InvalidDataInputException If input or the selected method is invalid.
+     */
+    public static function mannWhitneyU(
+        array $a,
+        array $b,
+        Alternative $alternative = Alternative::TwoSided,
+        string $method = "auto",
+    ): array {
+        if ($a === [] || $b === []) {
+            throw new InvalidDataInputException("Mann–Whitney U requires two nonempty samples.");
+        }
+        if (!in_array($method, ["auto", "exact", "asymptotic"], true)) {
+            throw new InvalidDataInputException("Unknown Mann–Whitney U method.");
+        }
+        $observations = [];
+        foreach ([$a, $b] as $group => $values) {
+            foreach ($values as $value) {
+                if (!is_int($value) && !is_float($value) || !is_finite($value)) {
+                    throw new InvalidDataInputException("Samples must contain only finite numbers.");
+                }
+                $observations[] = ["value" => $value, "group" => $group];
+            }
+        }
+        usort($observations, static fn(array $left, array $right): int => $left["value"] <=> $right["value"]);
+        $nA = count($a);
+        $nB = count($b);
+        $total = $nA + $nB;
+        $rankSum = 0.0;
+        $tieCorrection = 0.0;
+        $hasTies = false;
+        for ($start = 0; $start < $total;) {
+            $end = $start + 1;
+            while ($end < $total && $observations[$start]["value"] == $observations[$end]["value"]) {
+                $end++;
+            }
+            $ties = $end - $start;
+            $hasTies = $hasTies || $ties > 1;
+            $tieCorrection += $ties ** 3 - $ties;
+            $rank = ($start + 1 + $end) / 2.0;
+            for ($i = $start; $i < $end; $i++) {
+                if ($observations[$i]["group"] === 0) {
+                    $rankSum += $rank;
+                }
+            }
+            $start = $end;
+        }
+        $u = $rankSum - (($nA * ($nA + 1.0)) / 2.0);
+        $selected = $method === "auto"
+            ? (!$hasTies && min($nA, $nB) <= 8 && $total <= 40 ? "exact" : "asymptotic")
+            : $method;
+        if ($selected === "exact") {
+            if ($hasTies || $total > 40) {
+                throw new InvalidDataInputException(
+                    "Exact Mann–Whitney U requires no ties and at most 40 total observations.",
+                );
+            }
+            $pValue = self::mannWhitneyExactPValue($nA, $nB, (int) $u, $alternative);
+        } else {
+            $mean = ($nA * (float) $nB) / 2.0;
+            $variance = (($nA * (float) $nB) / 12.0) * ($total + 1.0 - ($tieCorrection / ($total * ($total - 1.0))));
+            if ($variance <= 0.0) {
+                // Every value is tied; all possible assignments give the same U.
+                $pValue = 1.0;
+            } else {
+                $difference = $u - $mean;
+                if ($alternative === Alternative::TwoSided) {
+                    $z = max(0.0, abs($difference) - 0.5) / sqrt($variance);
+                    $pValue = self::chiSquaredSurvival($z * $z, 1);
+                } else {
+                    $z = ($difference + ($alternative === Alternative::Less ? 0.5 : -0.5)) / sqrt($variance);
+                    $tail = self::chiSquaredSurvival($z * $z, 1) / 2.0;
+                    $pValue = $alternative === Alternative::Less
+                        ? ($z <= 0.0 ? $tail : 1.0 - $tail)
+                        : ($z >= 0.0 ? $tail : 1.0 - $tail);
+                }
+            }
+        }
+
+        return ["uStatistic" => $u, "pValue" => $pValue, "method" => $selected];
+    }
+
+    /** Exact untied rank-sum distribution by dynamic programming. */
+    private static function mannWhitneyExactPValue(int $nA, int $nB, int $u, Alternative $alternative): float
+    {
+        $total = $nA + $nB;
+        $size = min($nA, $nB);
+        $maxSum = (int) (($size * ((2 * $total) - $size + 1)) / 2);
+        $counts = array_fill(0, $size + 1, array_fill(0, $maxSum + 1, 0.0));
+        $counts[0][0] = 1.0;
+        for ($rank = 1; $rank <= $total; $rank++) {
+            for ($k = min($rank, $size); $k >= 1; $k--) {
+                for ($sum = $maxSum; $sum >= $rank; $sum--) {
+                    $counts[$k][$sum] += $counts[$k - 1][$sum - $rank];
+                }
+            }
+        }
+        // The U distribution is the same whichever group has the smaller size.
+        $offset = (int) (($size * ($size + 1)) / 2);
+        $distribution = $counts[$size];
+        $lower = 0.0;
+        $upper = 0.0;
+        $all = 0.0;
+        for ($value = 0; $value <= ($nA * $nB); $value++) {
+            $weight = $distribution[$offset + $value];
+            $all += $weight;
+            if ($value <= $u) {
+                $lower += $weight;
+            }
+            if ($value >= $u) {
+                $upper += $weight;
+            }
+        }
+
+        return min(1.0, match ($alternative) {
+            Alternative::Less => $lower / $all,
+            Alternative::Greater => $upper / $all,
+            Alternative::TwoSided => (2.0 * min($lower, $upper)) / $all,
+        });
+    }
+
+    /**
      * Estimate a two-sided percentile bootstrap confidence interval.
      *
      * The statistic receives a list and must return a finite int or float. Each

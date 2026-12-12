@@ -2237,6 +2237,120 @@ class Stat
         ];
     }
 
+    /**
+     * Compare two independent binomial proportions (A minus B).
+     *
+     * The Newcombe interval is always two-sided. Fisher's exact test uses the
+     * probability-ordering convention and accepts at most one million trials
+     * across both groups. The z-test requires a nonzero pooled variance.
+     *
+     * @return array{proportionA: float, proportionB: float, difference: float, lower: float, upper: float, pValue: float, testMethod: string, intervalMethod: string}
+     * @throws InvalidDataInputException If input counts, confidence, or method are invalid.
+     */
+    public static function proportionTestTwoSample(
+        int $successesA,
+        int $totalA,
+        int $successesB,
+        int $totalB,
+        Alternative $alternative = Alternative::TwoSided,
+        float $confidenceLevel = 0.95,
+        string $method = "z-test",
+    ): array {
+        if ($method !== "z-test" && $method !== "fisher") {
+            throw new InvalidDataInputException("Unknown two-proportion test method.");
+        }
+        $intervalA = self::proportionConfidenceInterval($successesA, $totalA, $confidenceLevel);
+        $intervalB = self::proportionConfidenceInterval($successesB, $totalB, $confidenceLevel);
+        $a = $intervalA["proportion"];
+        $b = $intervalB["proportion"];
+        $difference = $a - $b;
+        $lower = $difference - sqrt(($a - $intervalA["lower"]) ** 2 + ($intervalB["upper"] - $b) ** 2);
+        $upper = $difference + sqrt(($intervalA["upper"] - $a) ** 2 + ($b - $intervalB["lower"]) ** 2);
+
+        if ($method === "fisher") {
+            if ($totalA > 1000000 || $totalB > 1000000 || ($totalA + $totalB) > 1000000) {
+                throw new InvalidDataInputException("Fisher's exact test supports at most 1,000,000 total trials.");
+            }
+            $pValue = self::fisherProportionPValue($successesA, $totalA, $successesB, $totalB, $alternative);
+        } else {
+            $pooled = ($successesA + (float) $successesB) / ($totalA + (float) $totalB);
+            if ($pooled === 0.0 || $pooled === 1.0) {
+                throw new InvalidDataInputException(
+                    "The z-test requires nonzero pooled variance; consider Fisher's exact test.",
+                );
+            }
+            $z = $difference / sqrt($pooled * (1.0 - $pooled) * ((1.0 / $totalA) + (1.0 / $totalB)));
+            $twoSided = self::chiSquaredSurvival($z * $z, 1);
+            $pValue = match ($alternative) {
+                Alternative::TwoSided => $twoSided,
+                Alternative::Greater => $z >= 0.0 ? $twoSided / 2.0 : 1.0 - ($twoSided / 2.0),
+                Alternative::Less => $z <= 0.0 ? $twoSided / 2.0 : 1.0 - ($twoSided / 2.0),
+            };
+        }
+
+        return [
+            "proportionA" => $a,
+            "proportionB" => $b,
+            "difference" => $difference,
+            "lower" => max(-1.0, $lower),
+            "upper" => min(1.0, $upper),
+            "pValue" => $pValue,
+            "testMethod" => $method,
+            "intervalMethod" => "newcombe",
+        ];
+    }
+
+    /** Conditional hypergeometric test, summing probabilities relative to the mode. */
+    private static function fisherProportionPValue(int $a, int $nA, int $b, int $nB, Alternative $alternative): float
+    {
+        $total = $nA + $nB;
+        $successes = $a + $b;
+        $min = max(0, $successes - $nB);
+        $max = min($nA, $successes);
+        $mode = min($max, max($min, (int) floor((($nA + 1.0) * ($successes + 1.0)) / ($total + 2.0))));
+
+        $observedWeight = 1.0;
+        for ($x = $mode; $x > $a; $x--) {
+            $observedWeight *= ($x * ($total - $successes - $nA + $x)) / (($successes - $x + 1) * ($nA - $x + 1));
+        }
+        for ($x = $mode; $x < $a; $x++) {
+            $observedWeight *= (($successes - $x) * ($nA - $x)) / (($x + 1) * ($total - $successes - $nA + $x + 1));
+        }
+
+        $sum = 0.0;
+        $selected = 0.0;
+        $accumulate = static function (int $x, float $weight) use (
+            &$sum,
+            &$selected,
+            $a,
+            $observedWeight,
+            $alternative,
+        ): void {
+            $sum += $weight;
+            $include = match ($alternative) {
+                Alternative::TwoSided => $weight <= ($observedWeight * (1.0 + 1e-12)),
+                Alternative::Greater => $x >= $a,
+                Alternative::Less => $x <= $a,
+            };
+            if ($include) {
+                $selected += $weight;
+            }
+        };
+        $weight = 1.0;
+        $accumulate($mode, $weight);
+        for ($x = $mode; $x > $min; $x--) {
+            $weight *= ($x * ($total - $successes - $nA + $x)) / (($successes - $x + 1) * ($nA - $x + 1));
+            $accumulate($x - 1, $weight);
+        }
+        $weight = 1.0;
+        for ($x = $mode; $x < $max; $x++) {
+            $weight *= (($successes - $x) * ($nA - $x)) / (($x + 1) * ($total - $successes - $nA + $x + 1));
+            $accumulate($x + 1, $weight);
+        }
+
+        return min(1.0, $selected / $sum);
+    }
+
     /** Invert the regularized beta CDF using bisection in the lower tail. */
     private static function inverseRegularizedBeta(float $probability, float $a, float $b): float
     {

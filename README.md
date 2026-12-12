@@ -1630,6 +1630,9 @@ $coin->pmf(3);       // 0.1171875: probability of exactly 3 heads
 $coin->cdf(3);       // 0.171875: probability of 3 or fewer heads
 $coin->getMean();    // 5.0: expected number of heads
 $coin->getVariance(); // 2.5
+
+// Simulate 100 sets of 10 flips; each result is a number of heads.
+$outcomes = $coin->samples(100, seed: 42);
 ```
 
 `getTrials()` and `getProbability()` return the constructor parameters. The
@@ -1638,6 +1641,14 @@ must be a finite number between 0 and 1, inclusive. Invalid parameters throw
 `InvalidDataInputException`. For a success count outside the possible range,
 `pmf()` returns zero; `cdf()` returns zero below zero and one at or above the
 number of trials. Both methods accept integer success counts.
+
+`samples($n, $seed)` returns a list of `$n` success counts; `$n` must be at
+least 1. Supplying a seed makes the draws repeatable using a private Mt19937
+engine, without changing PHP's global `mt_rand()` state. The seed has the
+engine's 32-bit range of possible sequences. This generator is for simulation,
+not security. The method simulates each trial, so its work grows with the
+number of samples multiplied by the number of trials; the returned list also
+uses memory proportional to the number of samples.
 
 The calculations use floating-point arithmetic. Extremely small probabilities
 can underflow to zero, and a CDF close to one can round to one. The implementation

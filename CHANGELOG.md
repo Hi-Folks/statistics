@@ -13,6 +13,7 @@
 - Add Cohen's h and Cramér's V effect sizes
 - Add sample-size planning for two independent proportions
 - Add a binomial distribution with PMF and CDF
+- Add reproducible random sampling for the binomial distribution
 - Add Student t confidence intervals for a mean
 - Improve Student t inverse CDF accuracy in extreme tails
 - Add Kaplan–Meier survival estimates for right-censored observations

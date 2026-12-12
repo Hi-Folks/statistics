@@ -166,7 +166,8 @@ The following APIs are illustrative and should be reviewed before each change.
   assumptions and upward rounding. Check the requested 30% vs 45% and 13%
   vs 15% examples against that exact method before making them test fixtures.
 - [x] **R11: binomial distribution.** Add `BinomialDist` (`pmf`, `cdf`, mean,
-  variance) with independently checked numerical accuracy and tail behavior.
+  variance, and seeded sampling) with independently checked numerical accuracy
+  and tail behavior.
 - [ ] **R11: beta distribution.** Consider `BetaDist` (`pdf`, `cdf`, `invCdf`)
   when justified by a concrete feature. Test numerical accuracy and tails
   independently; consider the special functions already private to `StudentT`

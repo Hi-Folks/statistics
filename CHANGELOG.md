@@ -1,5 +1,8 @@
 # Changelog
 
+# 1.6.0 - WIP
+- Check for support of PHP 8.6
+
 ## 1.5.2 - 2026-05-13
 - Adding `kendallTau()` method for Kendall tau-b rank correlation with tie handling
 - Adding `kendall` method support to `correlation()`

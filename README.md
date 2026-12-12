@@ -48,6 +48,8 @@ It works with any numeric dataset — from sports telemetry and sensor data to r
 
 ## Installation
 
+Requires PHP 8.2 or later in the PHP 8.x series, including PHP 8.6.
+
 You can install the package via composer:
 
 ```bash

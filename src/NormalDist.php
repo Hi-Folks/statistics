@@ -11,10 +11,12 @@ class NormalDist
     private readonly float $sigma; // Standard deviation
 
     // Constructor to initialize mu and sigma
-    public function __construct(private readonly float $mu = 0.0, float $sigma = 1.0)
-    {
+    public function __construct(
+        private readonly float $mu = 0.0,
+        float $sigma = 1.0,
+    ) {
         if ($sigma < 0) {
-            throw new InvalidDataInputException('Standard deviation (sigma) cannot be negative.');
+            throw new InvalidDataInputException("Standard deviation (sigma) cannot be negative.");
         }
         $this->sigma = $sigma;
     }
@@ -110,7 +112,7 @@ class NormalDist
     public function zscore(float $x): float
     {
         if ($this->sigma === 0.0) {
-            throw new InvalidDataInputException('zscore() not defined when sigma is zero.');
+            throw new InvalidDataInputException("zscore() not defined when sigma is zero.");
         }
 
         return ($x - $this->mu) / $this->sigma;
@@ -135,7 +137,7 @@ class NormalDist
     public function samples(int $n, ?int $seed = null): array
     {
         if ($n < 1) {
-            throw new InvalidDataInputException('n must be at least 1.');
+            throw new InvalidDataInputException("n must be at least 1.");
         }
 
         if ($seed !== null) {
@@ -148,7 +150,7 @@ class NormalDist
             $u1 = mt_rand(1, mt_getrandmax()) / mt_getrandmax();
             $u2 = mt_rand(1, mt_getrandmax()) / mt_getrandmax();
             $z = sqrt(-2.0 * log($u1)) * cos(2.0 * M_PI * $u2);
-            $result[] = $this->mu + $z * $this->sigma;
+            $result[] = $this->mu + ($z * $this->sigma);
         }
 
         return $result;
@@ -158,7 +160,7 @@ class NormalDist
     public function pdf(float $x): float
     {
         $coeff = 1 / (sqrt(2 * M_PI) * $this->sigma);
-        $exponent = -($x - $this->mu) ** 2 / (2 * $this->sigma ** 2);
+        $exponent = -($x - $this->mu) ** 2 / (2 * ($this->sigma ** 2));
 
         return $coeff * exp($exponent);
     }
@@ -177,18 +179,22 @@ class NormalDist
     // Approximate the error function (erf)
     private function erf(float $z): float
     {
-        $t = 1 / (1 + 0.5 * abs($z));
-        $tau = $t * exp(-$z * $z
-                - 1.26551223
-                + 1.00002368 * $t
-                + 0.37409196 * $t ** 2
-                + 0.09678418 * $t ** 3
-                - 0.18628806 * $t ** 4
-                + 0.27886807 * $t ** 5
-                - 1.13520398 * $t ** 6
-                + 1.48851587 * $t ** 7
-                - 0.82215223 * $t ** 8
-                + 0.17087277 * $t ** 9);
+        $t = 1 / (1 + (0.5 * abs($z)));
+        $tau =
+            $t
+            * exp(
+                (-$z * $z)
+                    - 1.26551223
+                    + (1.00002368 * $t)
+                    + (0.37409196 * ($t ** 2))
+                    + (0.09678418 * ($t ** 3))
+                    - (0.18628806 * ($t ** 4))
+                    + (0.27886807 * ($t ** 5))
+                    - (1.13520398 * ($t ** 6))
+                    + (1.48851587 * ($t ** 7))
+                    - (0.82215223 * ($t ** 8))
+                    + (0.17087277 * ($t ** 9)),
+            );
         return $z >= 0 ? 1 - $tau : $tau - 1;
     }
 
@@ -220,7 +226,7 @@ class NormalDist
     public function invCdf(float $p): float
     {
         if ($p <= 0.0 || $p >= 1.0) {
-            throw new InvalidDataInputException('p must be in the range (0, 1) exclusive.');
+            throw new InvalidDataInputException("p must be in the range (0, 1) exclusive.");
         }
 
         // Rational approximation for the standard normal inverse CDF
@@ -264,23 +270,26 @@ class NormalDist
         if ($p < $pLow) {
             // Rational approximation for lower region
             $q = sqrt(-2.0 * log($p));
-            $x = ((((($c[0] * $q + $c[1]) * $q + $c[2]) * $q + $c[3]) * $q + $c[4]) * $q + $c[5])
-                / (((($d[0] * $q + $d[1]) * $q + $d[2]) * $q + $d[3]) * $q + 1.0);
+            $x =
+                (((((((((($c[0] * $q) + $c[1]) * $q) + $c[2]) * $q) + $c[3]) * $q) + $c[4]) * $q) + $c[5])
+                / (((((((($d[0] * $q) + $d[1]) * $q) + $d[2]) * $q) + $d[3]) * $q) + 1.0);
         } elseif ($p <= $pHigh) {
             // Rational approximation for central region
             $q = $p - 0.5;
             $r = $q * $q;
-            $x = ((((($a[0] * $r + $a[1]) * $r + $a[2]) * $r + $a[3]) * $r + $a[4]) * $r + $a[5]) * $q
-                / ((((($b[0] * $r + $b[1]) * $r + $b[2]) * $r + $b[3]) * $r + $b[4]) * $r + 1.0);
+            $x =
+                ((((((((((($a[0] * $r) + $a[1]) * $r) + $a[2]) * $r) + $a[3]) * $r) + $a[4]) * $r) + $a[5]) * $q)
+                / (((((((((($b[0] * $r) + $b[1]) * $r) + $b[2]) * $r) + $b[3]) * $r) + $b[4]) * $r) + 1.0);
         } else {
             // Rational approximation for upper region
             $q = sqrt(-2.0 * log(1.0 - $p));
-            $x = -((((($c[0] * $q + $c[1]) * $q + $c[2]) * $q + $c[3]) * $q + $c[4]) * $q + $c[5])
-                / (((($d[0] * $q + $d[1]) * $q + $d[2]) * $q + $d[3]) * $q + 1.0);
+            $x =
+                -(((((((((($c[0] * $q) + $c[1]) * $q) + $c[2]) * $q) + $c[3]) * $q) + $c[4]) * $q) + $c[5])
+                / (((((((($d[0] * $q) + $d[1]) * $q) + $d[2]) * $q) + $d[3]) * $q) + 1.0);
         }
 
         // Scale from standard normal to (mu, sigma)
-        return $this->mu + $x * $this->sigma;
+        return $this->mu + ($x * $this->sigma);
     }
 
     public function invCdfRounded(float $p, int $precision = 3): float
@@ -303,7 +312,7 @@ class NormalDist
     public function quantiles(int $n = 4): array
     {
         if ($n < 1) {
-            throw new InvalidDataInputException('n must be at least 1.');
+            throw new InvalidDataInputException("n must be at least 1.");
         }
 
         $points = [];
@@ -331,7 +340,7 @@ class NormalDist
         $y = $other;
 
         // Order so that X has the smaller (sigma, mu)
-        if (($y->sigma <=> $x->sigma) ?: ($y->mu <=> $x->mu) < 0) {
+        if ($y->sigma <=> $x->sigma ?: ($y->mu <=> $x->mu) < 0) {
             [$x, $y] = [$y, $x];
         }
 
@@ -339,7 +348,7 @@ class NormalDist
         $yVar = $y->sigma ** 2;
 
         if ($xVar === 0.0 || $yVar === 0.0) {
-            throw new InvalidDataInputException('overlap() not defined when sigma is zero.');
+            throw new InvalidDataInputException("overlap() not defined when sigma is zero.");
         }
 
         $dv = $yVar - $xVar;
@@ -351,8 +360,8 @@ class NormalDist
         }
 
         // Unequal variances: find intersection points of the two PDFs
-        $a = $x->mu * $yVar - $y->mu * $xVar;
-        $b = $x->sigma * $y->sigma * sqrt($dm * $dm + $dv * log($yVar / $xVar));
+        $a = ($x->mu * $yVar) - ($y->mu * $xVar);
+        $b = $x->sigma * $y->sigma * sqrt(($dm * $dm) + ($dv * log($yVar / $xVar)));
         $x1 = ($a + $b) / $dv;
         $x2 = ($a - $b) / $dv;
 
@@ -423,8 +432,8 @@ class NormalDist
     public function multiply(float $constant): NormalDist
     {
         return new self(
-            $this->mu * $constant,                  // Scale the mean
-            $this->sigma * abs($constant),          // Scale the standard deviation by the absolute value of the constant
+            $this->mu * $constant, // Scale the mean
+            $this->sigma * abs($constant), // Scale the standard deviation by the absolute value of the constant
         );
     }
 
@@ -442,7 +451,7 @@ class NormalDist
     public function divide(float $constant): NormalDist
     {
         if ($constant === 0.0) {
-            throw new InvalidDataInputException('Cannot divide by zero.');
+            throw new InvalidDataInputException("Cannot divide by zero.");
         }
 
         return new self(

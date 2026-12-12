@@ -13,14 +13,14 @@ class Statistics
      *
      * @var array<mixed>
      */
-    private array $originalArray = [];
+    private readonly array $originalArray;
 
     /**
      * Sorted values, with 0 index
      *
      * @var array<mixed>
      */
-    private array $values = [];
+    private array $values;
 
     /**
      * Whether array contains not a numbers
@@ -299,8 +299,11 @@ class Statistics
      *
      * @see Stat::zTest()
      */
-    public function zTest(float $populationMean, Alternative $alternative = Alternative::TwoSided, ?int $round = null): array
-    {
+    public function zTest(
+        float $populationMean,
+        Alternative $alternative = Alternative::TwoSided,
+        ?int $round = null,
+    ): array {
         return Stat::zTest($this->numericalArray(), $populationMean, $alternative, $round);
     }
 
@@ -314,8 +317,11 @@ class Statistics
      *
      * @see Stat::tTest()
      */
-    public function tTest(float $populationMean, Alternative $alternative = Alternative::TwoSided, ?int $round = null): array
-    {
+    public function tTest(
+        float $populationMean,
+        Alternative $alternative = Alternative::TwoSided,
+        ?int $round = null,
+    ): array {
         return Stat::tTest($this->numericalArray(), $populationMean, $alternative, $round);
     }
 
@@ -329,8 +335,11 @@ class Statistics
      *
      * @see Stat::tTestTwoSample()
      */
-    public function tTestTwoSample(array $data2, Alternative $alternative = Alternative::TwoSided, ?int $round = null): array
-    {
+    public function tTestTwoSample(
+        array $data2,
+        Alternative $alternative = Alternative::TwoSided,
+        ?int $round = null,
+    ): array {
         return Stat::tTestTwoSample($this->numericalArray(), $data2, $alternative, $round);
     }
 
@@ -344,8 +353,11 @@ class Statistics
      *
      * @see Stat::tTestPaired()
      */
-    public function tTestPaired(array $data2, Alternative $alternative = Alternative::TwoSided, ?int $round = null): array
-    {
+    public function tTestPaired(
+        array $data2,
+        Alternative $alternative = Alternative::TwoSided,
+        ?int $round = null,
+    ): array {
         return Stat::tTestPaired($this->originalNumericalArray(), $data2, $alternative, $round);
     }
 
@@ -599,7 +611,7 @@ class Statistics
             }
         }
         if ($this->containsNan) {
-            throw new InvalidDataInputException('The data must not contain non-number elements.');
+            throw new InvalidDataInputException("The data must not contain non-number elements.");
         }
 
         return $this->values;
@@ -615,7 +627,7 @@ class Statistics
         $numericalArray = [];
         foreach ($this->originalArray as $key => $value) {
             if (!is_numeric($value)) {
-                throw new InvalidDataInputException('The data must not contain non-number elements.');
+                throw new InvalidDataInputException("The data must not contain non-number elements.");
             }
             $numericalArray[$key] = $value + 0;
         }

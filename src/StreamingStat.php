@@ -54,11 +54,13 @@ class StreamingStat
         $term1 = $delta * $deltaN * $n1;
 
         $this->mu += $deltaN;
-        $this->m4 += $term1 * $deltaN2 * ($n * $n - 3 * $n + 3)
-            + 6 * $deltaN2 * $this->m2
-            - 4 * $deltaN * $this->m3;
-        $this->m3 += $term1 * $deltaN * ($n - 2)
-            - 3 * $deltaN * $this->m2;
+        $this->m4 +=
+            ($term1 * $deltaN2 * (($n * $n) - (3 * $n) + 3))
+                + (6 * $deltaN2 * $this->m2)
+            - (4 * $deltaN * $this->m3);
+        $this->m3 +=
+            ($term1 * $deltaN * ($n - 2))
+            - (3 * $deltaN * $this->m2);
         $this->m2 += $term1;
 
         return $this;
@@ -172,7 +174,9 @@ class StreamingStat
         }
 
         if ($this->m2 === 0.0) {
-            throw new InvalidDataInputException("Skewness is undefined when all values are identical (standard deviation is zero).");
+            throw new InvalidDataInputException(
+                "Skewness is undefined when all values are identical (standard deviation is zero).",
+            );
         }
 
         $n = $this->n;
@@ -198,7 +202,9 @@ class StreamingStat
         }
 
         if ($this->m2 === 0.0) {
-            throw new InvalidDataInputException("Skewness is undefined when all values are identical (standard deviation is zero).");
+            throw new InvalidDataInputException(
+                "Skewness is undefined when all values are identical (standard deviation is zero).",
+            );
         }
 
         $n = $this->n;
@@ -218,15 +224,17 @@ class StreamingStat
         }
 
         if ($this->m2 === 0.0) {
-            throw new InvalidDataInputException("Kurtosis is undefined when all values are identical (standard deviation is zero).");
+            throw new InvalidDataInputException(
+                "Kurtosis is undefined when all values are identical (standard deviation is zero).",
+            );
         }
 
         $n = $this->n;
         // population excess kurtosis: (n * m4) / (m2^2) - 3
-        $populationKurtosis = ($n * $this->m4) / ($this->m2 * $this->m2) - 3;
+        $populationKurtosis = (($n * $this->m4) / ($this->m2 * $this->m2)) - 3;
         // sample adjustment:
         // G2 = ((n-1) / ((n-2)(n-3))) * ((n+1) * g2 + 6)
-        $kurtosis = (($n - 1) / (($n - 2) * ($n - 3))) * (($n + 1) * $populationKurtosis + 6);
+        $kurtosis = (($n - 1) / (($n - 2) * ($n - 3))) * ((($n + 1) * $populationKurtosis) + 6);
 
         return Math::round($kurtosis, $round);
     }

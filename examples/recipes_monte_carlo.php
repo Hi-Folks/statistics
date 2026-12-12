@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . "/../vendor/autoload.php";
 
 use HiFolks\Statistics\NormalDist;
 use HiFolks\Statistics\Stat;
@@ -21,7 +21,7 @@ echo "=== Monte Carlo Simulation ===" . PHP_EOL . PHP_EOL;
  */
 function model(float $x, float $y, float $z): float
 {
-    return (3 * $x + 7 * $x * $y - 5 * $y) / (11 * $z);
+    return ((3 * $x) + (7 * $x * $y) - (5 * $y)) / (11 * $z);
 }
 
 $n = 100_000;
@@ -60,5 +60,11 @@ echo "Estimated sigma: " . $fitted->getSigmaRounded(4) . PHP_EOL;
 // Use the fitted distribution to answer probability questions
 $threshold = 2.0;
 $probAbove = 1 - $fitted->cdf($threshold);
-echo PHP_EOL . "P(result > " . $threshold . "): "
-    . round($probAbove * 100, 1) . "%" . PHP_EOL;
+echo
+    PHP_EOL
+        . "P(result > "
+        . $threshold
+        . "): "
+        . round($probAbove * 100, 1)
+        . "%"
+        . PHP_EOL;

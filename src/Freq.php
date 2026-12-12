@@ -13,7 +13,7 @@ class Freq
     {
         $type = gettype($value);
 
-        return in_array($type, ['string', 'boolean', 'integer']);
+        return in_array($type, ["string", "boolean", "integer"]);
     }
 
     /**
@@ -75,7 +75,7 @@ class Freq
         $n = Stat::count($data);
         $freq = self::frequencies($data);
         foreach ($freq as $key => $value) {
-            $relValue = $value * 100 / $n;
+            $relValue = ($value * 100) / $n;
             $returnArray[$key] = Math::round($relValue, $round);
         }
 
@@ -121,13 +121,14 @@ class Freq
         $rangeHigh = $rangeLow;
         while ($rangeHigh < $max) {
             $count = 0;
-            $rangeHigh = ($rangeLow + $chunkSize);
+            $rangeHigh = $rangeLow + $chunkSize;
             foreach ($data as $number) {
                 if (
-                    ($number >= $rangeLow)
-                    && ($number < $rangeHigh)
+                    $number >= $rangeLow
+                    && $number < $rangeHigh
                 ) {
                     $count++;
+
                     //unset($data[$key]);
                 }
             }
@@ -155,9 +156,7 @@ class Freq
         }
         $min = floor((float) min($data));
         $max = ceil((float) max($data));
-        if (is_null($category)) {
-            $category = ($max - $min) + 1;
-        }
+        $category ??= $max - $min + 1;
 
         $limit = ceil(($max - $min) / $category);
         sort($data);
@@ -167,10 +166,11 @@ class Freq
             $rangeHigh = $rangeLow + $limit;
             foreach ($data as $number) {
                 if (
-                    ($number >= $rangeLow)
-                    && ($number < $rangeHigh)
+                    $number >= $rangeLow
+                    && $number < $rangeHigh
                 ) {
                     $count++;
+
                     //unset($data[$key]);
                 }
             }

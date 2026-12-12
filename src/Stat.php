@@ -165,13 +165,14 @@ class Stat
 
         sort($data);
         $trimCount = (int) floor($count * $proportionToCut);
-        $trimmedData = array_slice($data, $trimCount, $count - 2 * $trimCount);
+        $trimmedData = array_slice($data, $trimCount, $count - (2 * $trimCount));
 
         if ($trimmedData === []) {
             // @codeCoverageIgnoreStart
             throw new InvalidDataInputException(
                 "Trimming removed all elements.",
             );
+
             // @codeCoverageIgnoreEnd
         }
 
@@ -260,7 +261,7 @@ class Stat
             if ($cumulative > $halfWeight) {
                 return Math::round($paired[$i][0], $round);
             }
-            if ($cumulative === $halfWeight && $i + 1 < $count) {
+            if ($cumulative === $halfWeight && ($i + 1) < $count) {
                 // Exactly at the midpoint — average with the next value
                 return Math::round(($paired[$i][0] + $paired[$i + 1][0]) / 2.0, $round);
             }
@@ -272,6 +273,7 @@ class Stat
         $last = end($paired);
 
         return Math::round($last[0], $round);
+
         // @codeCoverageIgnoreEnd
     }
 
@@ -312,13 +314,13 @@ class Stat
         $j = self::bisectRight($data, $x, $i);
 
         // Lower limit of the median interval
-        $L = $x - $interval / 2.0;
+        $L = $x - ($interval / 2.0);
         // Cumulative frequency of the preceding interval
         $cf = $i;
         // Number of elements in the median interval
         $f = $j - $i;
 
-        return $L + ($interval * ($n / 2.0 - $cf)) / $f;
+        return $L + (($interval * (($n / 2.0) - $cf)) / $f);
     }
 
     /**
@@ -493,9 +495,8 @@ class Stat
             $m = $count - 1;
             foreach (range(1, $n - 1) as $i) {
                 $j = intdiv($i * $m, $n);
-                $delta = $i * $m - $j * $n;
-                $interpolated
-                    = ($data[$j] * ($n - $delta) + $data[$j + 1] * $delta) / $n;
+                $delta = ($i * $m) - ($j * $n);
+                $interpolated = (($data[$j] * ($n - $delta)) + ($data[$j + 1] * $delta)) / $n;
                 $result[] = Math::round($interpolated, $round);
             }
         } else {
@@ -504,12 +505,11 @@ class Stat
                 $j = (int) floor(($i * $m) / $n);
                 if ($j < 1) {
                     $j = 1;
-                } elseif ($j > $count - 1) {
+                } elseif ($j > ($count - 1)) {
                     $j = $count - 1;
                 }
-                $delta = $i * $m - $j * $n;
-                $interpolated
-                    = ($data[$j - 1] * ($n - $delta) + $data[$j] * $delta) / $n;
+                $delta = ($i * $m) - ($j * $n);
+                $interpolated = (($data[$j - 1] * ($n - $delta)) + ($data[$j] * $delta)) / $n;
                 $result[] = Math::round($interpolated, $round);
             }
         }
@@ -593,8 +593,7 @@ class Stat
 
         $lower = (int) floor($rank) - 1;
         $fraction = $rank - floor($rank);
-        $interpolated
-            = $data[$lower] + $fraction * ($data[$lower + 1] - $data[$lower]);
+        $interpolated = $data[$lower] + ($fraction * ($data[$lower + 1] - $data[$lower]));
 
         return Math::round($interpolated, $round);
     }
@@ -621,19 +620,17 @@ class Stat
         if ($data === []) {
             throw new InvalidDataInputException("The data must not be empty.");
         }
-        if (
-            !in_array(
-                $method,
-                [
-                    self::RANK_AVERAGE,
-                    self::RANK_MIN,
-                    self::RANK_MAX,
-                    self::RANK_DENSE,
-                    self::RANK_ORDINAL,
-                ],
-                true,
-            )
-        ) {
+        if (!in_array(
+            $method,
+            [
+                self::RANK_AVERAGE,
+                self::RANK_MIN,
+                self::RANK_MAX,
+                self::RANK_DENSE,
+                self::RANK_ORDINAL,
+            ],
+            true,
+        )) {
             throw new InvalidDataInputException("Invalid rank method.");
         }
         if (array_filter($data, fn(mixed $value): bool => !is_int($value) && !is_float($value)) !== []) {
@@ -655,8 +652,10 @@ class Stat
 
         usort(
             $indexed,
-            fn(array $a, array $b): int => $a["value"] <=> $b["value"]
-                ?: $a["position"] <=> $b["position"],
+            fn(array $a, array $b): int => (
+                $a["value"] <=> $b["value"]
+                ?: $a["position"] <=> $b["position"]
+            ),
         );
 
         $ranks = array_fill_keys(array_keys($data), 0);
@@ -719,18 +718,16 @@ class Stat
         if ($data === []) {
             throw new InvalidDataInputException("The data must not be empty.");
         }
-        if (
-            !in_array(
-                $kind,
-                [
-                    self::PERCENTILE_RANK_WEAK,
-                    self::PERCENTILE_RANK_STRICT,
-                    self::PERCENTILE_RANK_MEAN,
-                    self::PERCENTILE_RANK_RANK,
-                ],
-                true,
-            )
-        ) {
+        if (!in_array(
+            $kind,
+            [
+                self::PERCENTILE_RANK_WEAK,
+                self::PERCENTILE_RANK_STRICT,
+                self::PERCENTILE_RANK_MEAN,
+                self::PERCENTILE_RANK_RANK,
+            ],
+            true,
+        )) {
             throw new InvalidDataInputException("Invalid percentile rank kind.");
         }
         if (array_filter($data, fn(mixed $item): bool => !is_int($item) && !is_float($item)) !== []) {
@@ -762,7 +759,7 @@ class Stat
             self::PERCENTILE_RANK_STRICT => $strict,
             self::PERCENTILE_RANK_MEAN => ($strict + $weak) / 2,
             self::PERCENTILE_RANK_RANK => $equalCount > 0
-                ? (($strictCount + 1 + $strictCount + $equalCount) / 2) / $count * 100
+                ? ((($strictCount + 1 + $strictCount + $equalCount) / 2) / $count) * 100
                 : ($strict + $weak) / 2,
             default => $weak,
         };
@@ -987,8 +984,8 @@ class Stat
         $q1 = self::firstQuartile($data);
         $q3 = self::thirdQuartile($data);
         $iqr = $q3 - $q1;
-        $lowerFence = $q1 - $factor * $iqr;
-        $upperFence = $q3 + $factor * $iqr;
+        $lowerFence = $q1 - ($factor * $iqr);
+        $upperFence = $q3 + ($factor * $iqr);
 
         $outliers = [];
         foreach ($data as $value) {
@@ -1156,9 +1153,9 @@ class Stat
             $sumFourth += (($xi - $mean) / $stdev) ** 4;
         }
 
-        $kurtosis
-            = (($n * ($n + 1)) / (($n - 1) * ($n - 2) * ($n - 3))) * $sumFourth
-            - (3 * ($n - 1) ** 2) / (($n - 2) * ($n - 3));
+        $kurtosis =
+            ((($n * ($n + 1)) / (($n - 1) * ($n - 2) * ($n - 3))) * $sumFourth)
+            - ((3 * (($n - 1) ** 2)) / (($n - 2) * ($n - 3)));
 
         return Math::round($kurtosis, $round);
     }
@@ -1406,7 +1403,7 @@ class Stat
         $tiesX = 0;
         $tiesY = 0;
 
-        for ($i = 0; $i < $countX - 1; $i++) {
+        for ($i = 0; $i < ($countX - 1); $i++) {
             if (!is_numeric($x[$i]) || !is_numeric($y[$i])) {
                 throw new InvalidDataInputException(
                     "Kendall tau requires numeric data points.",
@@ -1443,7 +1440,7 @@ class Stat
 
         $denominator = sqrt(
             ($concordant + $discordant + $tiesX)
-            * ($concordant + $discordant + $tiesY),
+                * ($concordant + $discordant + $tiesY),
         );
         if ($denominator == 0) {
             throw new InvalidDataInputException(
@@ -1530,21 +1527,25 @@ class Stat
             $b4 = -1.821255978;
             $b5 = 1.330274429;
             $p = 0.2316419;
-            $k = 1.0 / (1.0 + $p * $t);
+            $k = 1.0 / (1.0 + ($p * $t));
             $pdf = exp((-$t * $t) / 2.0) / $sqrt2pi;
-            $cdf
-                = 1.0
-                - $pdf
+            $cdf =
+                1.0
+                - (
+                    $pdf
                     * $k
-                    * ($b1 + $k * ($b2 + $k * ($b3 + $k * ($b4 + $k * $b5))));
+                    * ($b1 + ($k * ($b2 + ($k * ($b3 + ($k * ($b4 + ($k * $b5))))))))
+                );
 
             return $negative ? 1.0 - $cdf : $cdf;
         };
 
         $kernels = [
             KdeKernel::Normal->value => [
-                "pdf" => static fn(float $t): float => exp((-$t * $t) / 2.0)
-                    / $sqrt2pi,
+                "pdf" => static fn(float $t): float => (
+                    exp((-$t * $t) / 2.0)
+                    / $sqrt2pi
+                ),
                 "cdf" => $normalCdf,
                 "support" => null,
             ],
@@ -1554,57 +1555,79 @@ class Stat
                 "support" => null,
             ],
             KdeKernel::Sigmoid->value => [
-                "pdf" => static fn(float $t): float => 1.0 / M_PI / cosh($t),
+                "pdf" => static fn(float $t): float => (1.0 / M_PI) / cosh($t),
                 "cdf" => static fn(float $t): float => (2.0 / M_PI)
-                    * atan(exp($t)),
+                * atan(exp($t)),
                 "support" => null,
             ],
             KdeKernel::Rectangular->value => [
                 "pdf" => static fn(float $t): float => 0.5,
-                "cdf" => static fn(float $t): float => 0.5 * $t + 0.5,
+                "cdf" => static fn(float $t): float => (0.5 * $t) + 0.5,
                 "support" => 1.0,
             ],
             KdeKernel::Triangular->value => [
                 "pdf" => static fn(float $t): float => 1.0 - abs($t),
                 "cdf" => static fn(float $t): float => $t >= 0
-                    ? 1.0 - ((1.0 - $t) * (1.0 - $t)) / 2.0
+                    ? 1.0 - (((1.0 - $t) * (1.0 - $t)) / 2.0)
                     : ((1.0 + $t) * (1.0 + $t)) / 2.0,
                 "support" => 1.0,
             ],
             KdeKernel::Parabolic->value => [
-                "pdf" => static fn(float $t): float => 0.75 * (1.0 - $t * $t),
-                "cdf" => static fn(float $t): float => -0.25 * $t * $t * $t
-                    + 0.75 * $t
-                    + 0.5,
+                "pdf" => static fn(float $t): float => 0.75 * (1.0 - ($t * $t)),
+                "cdf" => static fn(float $t): float => (
+                    (-0.25 * $t * $t * $t)
+                    + (0.75 * $t)
+                    + 0.5
+                ),
                 "support" => 1.0,
             ],
             KdeKernel::Quartic->value => [
-                "pdf" => static fn(float $t): float => (15.0 / 16.0)
-                    * (1.0 - $t * $t) ** 2,
-                "cdf" => static fn(float $t): float => (15.0 * $t
-                    - 10.0 * $t ** 3
-                    + 3.0 * $t ** 5)
-                    / 16.0
-                    + 0.5,
+                "pdf" => static fn(float $t): float => (
+                    (15.0 / 16.0)
+                    * ((1.0 - ($t * $t)) ** 2)
+                ),
+                "cdf" => static fn(float $t): float => (
+                    (
+                        (
+                            (15.0 * $t)
+                            - (10.0 * ($t ** 3))
+                            + (3.0 * ($t ** 5))
+                        )
+                        / 16.0
+                    )
+                    + 0.5
+                ),
                 "support" => 1.0,
             ],
             KdeKernel::Triweight->value => [
-                "pdf" => static fn(float $t): float => (35.0 / 32.0)
-                    * (1.0 - $t * $t) ** 3,
-                "cdf" => static fn(float $t): float => (35.0 * $t
-                    - 35.0 * $t ** 3
-                    + 21.0 * $t ** 5
-                    - 5.0 * $t ** 7)
-                    / 32.0
-                    + 0.5,
+                "pdf" => static fn(float $t): float => (
+                    (35.0 / 32.0)
+                    * ((1.0 - ($t * $t)) ** 3)
+                ),
+                "cdf" => static fn(float $t): float => (
+                    (
+                        (
+                            (35.0 * $t)
+                            - (35.0 * ($t ** 3))
+                            + (21.0 * ($t ** 5))
+                            - (5.0 * ($t ** 7))
+                        )
+                        / 32.0
+                    )
+                    + 0.5
+                ),
                 "support" => 1.0,
             ],
             KdeKernel::Cosine->value => [
                 "pdf" => static fn(float $t): float => (M_PI / 4.0)
-                    * cos((M_PI * $t) / 2.0),
-                "cdf" => static fn(float $t): float => 0.5
-                    * sin((M_PI * $t) / 2.0)
-                    + 0.5,
+                * cos((M_PI * $t) / 2.0),
+                "cdf" => static fn(float $t): float => (
+                    (
+                        0.5
+                        * sin((M_PI * $t) / 2.0)
+                    )
+                    + 0.5
+                ),
                 "support" => 1.0,
             ],
         ];
@@ -1618,17 +1641,11 @@ class Stat
         $n = count($sorted);
 
         if ($cumulative) {
-            return static function (float $x) use (
-                $sorted,
-                $n,
-                $h,
-                $fn,
-                $support,
-            ): float {
+            return static function (float $x) use ($sorted, $n, $h, $fn, $support): float {
                 $sum = 0.0;
                 if ($support !== null) {
-                    $lo = self::bisectLeft($sorted, $x - $h * $support);
-                    $hi = self::bisectRight($sorted, $x + $h * $support);
+                    $lo = self::bisectLeft($sorted, $x - ($h * $support));
+                    $hi = self::bisectRight($sorted, $x + ($h * $support));
                     for ($i = $lo; $i < $hi; $i++) {
                         $t = ($x - $sorted[$i]) / $h;
                         $sum += $fn($t);
@@ -1646,17 +1663,11 @@ class Stat
             };
         }
 
-        return static function (float $x) use (
-            $sorted,
-            $n,
-            $h,
-            $fn,
-            $support,
-        ): float {
+        return static function (float $x) use ($sorted, $n, $h, $fn, $support): float {
             $sum = 0.0;
             if ($support !== null) {
-                $lo = self::bisectLeft($sorted, $x - $h * $support);
-                $hi = self::bisectRight($sorted, $x + $h * $support);
+                $lo = self::bisectLeft($sorted, $x - ($h * $support));
+                $hi = self::bisectRight($sorted, $x + ($h * $support));
                 for ($i = $lo; $i < $hi; $i++) {
                     $t = ($x - $sorted[$i]) / $h;
                     $sum += $fn($t);
@@ -1739,37 +1750,73 @@ class Stat
             $pHigh = 1.0 - $pLow;
             if ($p < $pLow) {
                 $q = sqrt(-2.0 * log($p));
-                return ((((($c[0] * $q + $c[1]) * $q + $c[2]) * $q + $c[3])
-                    * $q
-                    + $c[4])
-                    * $q
-                    + $c[5])
-                    / (((($d[0] * $q + $d[1]) * $q + $d[2]) * $q + $d[3]) * $q
-                        + 1.0);
+                return (
+                    (
+                        (
+                            (
+                                (
+                                    (((((($c[0] * $q) + $c[1]) * $q) + $c[2]) * $q) + $c[3])
+                                    * $q
+                                )
+                                + $c[4]
+                            )
+                            * $q
+                        )
+                        + $c[5]
+                    )
+                        / (
+                            ((((((($d[0] * $q) + $d[1]) * $q) + $d[2]) * $q) + $d[3]) * $q)
+                            + 1.0
+                        )
+                );
             }
 
             if ($p <= $pHigh) {
                 $q = $p - 0.5;
                 $r = $q * $q;
-                return (((((($a[0] * $r + $a[1]) * $r + $a[2]) * $r + $a[3])
-                    * $r
-                    + $a[4])
-                    * $r
-                    + $a[5])
-                    * $q)
-                    / ((((($b[0] * $r + $b[1]) * $r + $b[2]) * $r + $b[3]) * $r
-                        + $b[4])
-                        * $r
-                        + 1.0);
+                return (
+                    (
+                        (
+                            (
+                                (
+                                    (
+                                        (((((($a[0] * $r) + $a[1]) * $r) + $a[2]) * $r) + $a[3])
+                                        * $r
+                                    )
+                                    + $a[4]
+                                )
+                                * $r
+                            )
+                            + $a[5]
+                        )
+                        * $q
+                    )
+                        / (
+                            (
+                                (
+                                    ((((((($b[0] * $r) + $b[1]) * $r) + $b[2]) * $r) + $b[3]) * $r)
+                                    + $b[4]
+                                )
+                                * $r
+                            )
+                            + 1.0
+                        )
+                );
             }
             $q = sqrt(-2.0 * log(1.0 - $p));
-            return -(
-                (((($c[0] * $q + $c[1]) * $q + $c[2]) * $q + $c[3]) * $q
-                    + $c[4])
-                    * $q
-                + $c[5]
-            )
-                / (((($d[0] * $q + $d[1]) * $q + $d[2]) * $q + $d[3]) * $q + 1.0);
+            return (
+                -(
+                    (
+                        (
+                            ((((((($c[0] * $q) + $c[1]) * $q) + $c[2]) * $q) + $c[3]) * $q)
+                            + $c[4]
+                        )
+                        * $q
+                    )
+                    + $c[5]
+                )
+                    / (((((((($d[0] * $q) + $d[1]) * $q) + $d[2]) * $q) + $d[3]) * $q) + 1.0)
+            );
         };
 
         // Newton-Raphson solver for kernels without closed-form inverse CDF
@@ -1791,29 +1838,35 @@ class Stat
         };
 
         // Quartic CDF and PDF for Newton-Raphson
-        $quarticCdf = static fn(float $t): float => $t <= -1.0
-            ? 0.0 // @codeCoverageIgnore
-            : ($t >= 1.0
-                ? 1.0 // @codeCoverageIgnore
-                : (15.0 * $t - 10.0 * $t ** 3 + 3.0 * $t ** 5) / 16.0 + 0.5);
+        $quarticCdf = static fn(float $t): float => (
+            $t <= -1.0 ? 0.0 : ($t >= 1.0 ? 1.0 : (((15.0 * $t) - (10.0 * ($t ** 3)) + (3.0 * ($t ** 5))) / 16.0) + 0.5) // @codeCoverageIgnore // @codeCoverageIgnore
+        );
         $quarticPdf = static fn(float $t): float => $t < -1.0 || $t > 1.0
             ? 0.0 // @codeCoverageIgnore
-            : (15.0 / 16.0) * (1.0 - $t * $t) ** 2;
+            : (15.0 / 16.0) * ((1.0 - ($t * $t)) ** 2);
 
         // Triweight CDF and PDF for Newton-Raphson
-        $triweightCdf = static fn(float $t): float => $t <= -1.0
-            ? 0.0 // @codeCoverageIgnore
-            : ($t >= 1.0
-                ? 1.0 // @codeCoverageIgnore
-                : (35.0 * $t
-                        - 35.0 * $t ** 3
-                        + 21.0 * $t ** 5
-                        - 5.0 * $t ** 7)
-                        / 32.0
-                    + 0.5);
+        $triweightCdf = static fn(float $t): float => (
+            $t <= -1.0
+                ? 0.0 // @codeCoverageIgnore
+                : (
+                    $t >= 1.0
+                        ? 1.0 // @codeCoverageIgnore
+                        : (
+                            (
+                                (35.0 * $t)
+                                - (35.0 * ($t ** 3))
+                                + (21.0 * ($t ** 5))
+                                - (5.0 * ($t ** 7))
+                            )
+                            / 32.0
+                        )
+                            + 0.5
+                )
+        );
         $triweightPdf = static fn(float $t): float => $t < -1.0 || $t > 1.0
             ? 0.0 // @codeCoverageIgnore
-            : (35.0 / 32.0) * (1.0 - $t * $t) ** 3;
+            : (35.0 / 32.0) * ((1.0 - ($t * $t)) ** 3);
 
         $invcdfMap = [
             KdeKernel::Normal->value => $normalInvCdf,
@@ -1823,15 +1876,19 @@ class Stat
             KdeKernel::Sigmoid->value => static fn(float $p): float => log(
                 tan(($p * M_PI) / 2.0),
             ),
-            KdeKernel::Rectangular->value => static fn(float $p): float => 2.0
-                * $p
-                - 1.0,
+            KdeKernel::Rectangular->value => static fn(float $p): float => (
+                (
+                    2.0
+                    * $p
+                )
+                - 1.0
+            ),
             KdeKernel::Triangular->value => static fn(float $p): float => $p
-            < 0.5
-                ? sqrt(2.0 * $p) - 1.0
-                : 1.0 - sqrt(2.0 - 2.0 * $p),
+                < 0.5
+                    ? sqrt(2.0 * $p) - 1.0
+                    : 1.0 - sqrt(2.0 - (2.0 * $p)),
             KdeKernel::Parabolic->value => static fn(float $p): float => 2.0
-                * cos((acos(2.0 * $p - 1.0) + M_PI) / 3.0),
+            * cos((acos((2.0 * $p) - 1.0) + M_PI) / 3.0),
             KdeKernel::Quartic->value => static function (float $p) use (
                 $newtonRaphson,
                 $quarticCdf,
@@ -1848,9 +1905,9 @@ class Stat
                 } else {
                     $x = (2.0 * $p) ** 0.4258865685331 - 1.0;
                     if ($p < 0.499) {
-                        $x
-                            += 0.026818732
-                            * sin(7.101753784 * $p + 2.73230839482953);
+                        $x +=
+                            0.026818732
+                            * sin((7.101753784 * $p) + 2.73230839482953);
                     }
                 }
                 $x *= $sign;
@@ -1884,9 +1941,11 @@ class Stat
                     $x,
                 );
             },
-            KdeKernel::Cosine->value => static fn(float $p): float => (2.0
-                / M_PI)
-                * asin(2.0 * $p - 1.0),
+            KdeKernel::Cosine->value => static fn(float $p): float => (
+                2.0
+                / M_PI
+            )
+            * asin((2.0 * $p) - 1.0),
         ];
 
         $invcdf = $invcdfMap[$kernel->value]; // @phpstan-ignore offsetAccess.notFound
@@ -1899,7 +1958,7 @@ class Stat
         return static function () use ($data, $n, $h, $invcdf): float {
             $i = mt_rand(0, $n - 1);
             $u = mt_rand(1, mt_getrandmax()) / mt_getrandmax();
-            return $data[$i] + $h * $invcdf($u);
+            return $data[$i] + ($h * $invcdf($u));
         };
     }
 
@@ -1950,14 +2009,14 @@ class Stat
             return [$slope, 0.0];
         }
 
-        $denominator = $countX * $sumXX - $sumX * $sumX;
+        $denominator = ($countX * $sumXX) - ($sumX * $sumX);
         if ($denominator === 0) {
             throw new InvalidDataInputException(
                 "Linear regression, the inputs is constant.",
             );
         }
-        $slope = ($countX * $sumXY - $sumX * $sumY) / $denominator;
-        $intercept = ($sumY - $slope * $sumX) / $countX;
+        $slope = (($countX * $sumXY) - ($sumX * $sumY)) / $denominator;
+        $intercept = ($sumY - ($slope * $sumX)) / $countX;
 
         return [$slope, $intercept];
     }
@@ -2099,7 +2158,7 @@ class Stat
         $ssTot = 0.0;
 
         foreach ($y as $key => $yi) {
-            $predicted = $slope * $x[$key] + $intercept;
+            $predicted = ($slope * $x[$key]) + $intercept;
             $ssRes += ($yi - $predicted) ** 2;
             $ssTot += ($yi - $meanY) ** 2;
         }
@@ -2110,7 +2169,7 @@ class Stat
             );
         }
 
-        $rSquared = 1 - $ssRes / $ssTot;
+        $rSquared = 1 - ($ssRes / $ssTot);
 
         if ($round !== null) {
             return round($rSquared, $round);
@@ -2201,8 +2260,8 @@ class Stat
         };
 
         return [
-            'zScore' => Math::round($zScore, $round),
-            'pValue' => Math::round($pValue, $round),
+            "zScore" => Math::round($zScore, $round),
+            "pValue" => Math::round($pValue, $round),
         ];
     }
 
@@ -2246,9 +2305,9 @@ class Stat
         };
 
         return [
-            'tStatistic' => Math::round($tStatistic, $round),
-            'pValue' => Math::round($pValue, $round),
-            'degreesOfFreedom' => $df,
+            "tStatistic" => Math::round($tStatistic, $round),
+            "pValue" => Math::round($pValue, $round),
+            "degreesOfFreedom" => $df,
         ];
     }
 
@@ -2287,7 +2346,7 @@ class Stat
         $var1 = self::variance($data1);
         $var2 = self::variance($data2);
 
-        $se = sqrt($var1 / $n1 + $var2 / $n2);
+        $se = sqrt(($var1 / $n1) + ($var2 / $n2));
 
         if ($se === 0.0) {
             throw new InvalidDataInputException(
@@ -2300,7 +2359,7 @@ class Stat
         // Welch–Satterthwaite degrees of freedom
         $v1 = $var1 / $n1;
         $v2 = $var2 / $n2;
-        $df = (($v1 + $v2) ** 2) / (($v1 ** 2) / ($n1 - 1) + ($v2 ** 2) / ($n2 - 1));
+        $df = (($v1 + $v2) ** 2) / ((($v1 ** 2) / ($n1 - 1)) + (($v2 ** 2) / ($n2 - 1)));
 
         $studentT = new StudentT($df);
 
@@ -2311,9 +2370,9 @@ class Stat
         };
 
         return [
-            'tStatistic' => Math::round($tStatistic, $round),
-            'pValue' => Math::round($pValue, $round),
-            'degreesOfFreedom' => Math::round($df, $round),
+            "tStatistic" => Math::round($tStatistic, $round),
+            "pValue" => Math::round($pValue, $round),
+            "degreesOfFreedom" => Math::round($df, $round),
         ];
     }
 
@@ -2423,9 +2482,9 @@ class Stat
         $pValue = self::chiSquaredSurvival($chiSquared, $degreesOfFreedom);
 
         return [
-            'chiSquared' => Math::round($chiSquared, $round),
-            'pValue' => Math::round($pValue, $round),
-            'degreesOfFreedom' => $degreesOfFreedom,
+            "chiSquared" => Math::round($chiSquared, $round),
+            "pValue" => Math::round($pValue, $round),
+            "degreesOfFreedom" => $degreesOfFreedom,
         ];
     }
 
@@ -2499,10 +2558,10 @@ class Stat
         $pValue = self::chiSquaredSurvival($chiSquared, $degreesOfFreedom);
 
         return [
-            'chiSquared' => Math::round($chiSquared, $round),
-            'pValue' => Math::round($pValue, $round),
-            'degreesOfFreedom' => $degreesOfFreedom,
-            'expected' => $expected,
+            "chiSquared" => Math::round($chiSquared, $round),
+            "pValue" => Math::round($pValue, $round),
+            "degreesOfFreedom" => $degreesOfFreedom,
+            "expected" => $expected,
         ];
     }
 
@@ -2522,7 +2581,7 @@ class Stat
                     $label . " counts must be numeric.",
                 );
             }
-            if ($count < 0 || ($positive && $count <= 0)) {
+            if ($count < 0 || $positive && $count <= 0) {
                 throw new InvalidDataInputException(
                     $label . " counts must be " . ($positive ? "positive." : "non-negative."),
                 );
@@ -2543,7 +2602,7 @@ class Stat
         if ($x === 0.0) {
             return 1.0;
         }
-        if ($x < $a + 1.0) {
+        if ($x < ($a + 1.0)) {
             return 1.0 - self::regularizedGammaPSeries($a, $x);
         }
 
@@ -2560,12 +2619,12 @@ class Stat
             $ap++;
             $term *= $x / $ap;
             $sum += $term;
-            if (abs($term) < abs($sum) * 1e-15) {
+            if (abs($term) < (abs($sum) * 1e-15)) {
                 break;
             }
         }
 
-        return $sum * exp(-$x + $a * log($x) - self::logGamma($a));
+        return $sum * exp(-$x + ($a * log($x)) - self::logGamma($a));
     }
 
     private static function regularizedGammaQContinuedFraction(float $a, float $x): float
@@ -2578,8 +2637,8 @@ class Stat
         for ($i = 1; $i <= 1000; $i++) {
             $an = -$i * ($i - $a);
             $b += 2.0;
-            $d = $an * $d + $b;
-            $c = $b + $an / $c;
+            $d = ($an * $d) + $b;
+            $c = $b + ($an / $c);
             $d = 1.0 / $d;
             $delta = $d * $c;
             $h *= $delta;
@@ -2588,7 +2647,7 @@ class Stat
             }
         }
 
-        return exp(-$x + $a * log($x) - self::logGamma($a)) * $h;
+        return exp(-$x + ($a * log($x)) - self::logGamma($a)) * $h;
     }
 
     /**
@@ -2615,6 +2674,6 @@ class Stat
             $a += $coef[$i] / ($x + $i);
         }
 
-        return 0.5 * log(2.0 * M_PI) + ($x + 0.5) * log($t) - $t + log($a);
+        return (0.5 * log(2.0 * M_PI)) + (($x + 0.5) * log($t)) - $t + log($a);
     }
 }

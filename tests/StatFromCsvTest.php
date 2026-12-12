@@ -11,16 +11,18 @@ class StatFromCsvTest extends TestCase
     {
         $row = 0;
 
-        if (($handle = fopen(getcwd() . '/tests/data/income.data.csv', 'r')) !== false) {
+        if (($handle = fopen(getcwd() . "/tests/data/income.data.csv", "r")) !== false) {
             $x = [];
             $y = [];
-            while (($data = fgetcsv(
-                $handle,
-                1000,
-                separator: ',',
-                enclosure: '"',
-                escape: "",
-            )) !== false) {
+            while (
+                ($data = fgetcsv(
+                    $handle,
+                    1000,
+                    separator: ",",
+                    enclosure: '"',
+                    escape: "",
+                )) !== false
+            ) {
                 $num = count($data);
                 $this->assertEquals(3, $num);
                 $row++;

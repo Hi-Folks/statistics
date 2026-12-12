@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/../vendor/autoload.php';
+require __DIR__ . "/../vendor/autoload.php";
 
 use HiFolks\Statistics\NormalDist;
 
@@ -19,10 +19,10 @@ use HiFolks\Statistics\NormalDist;
  */
 echo "=== Approximating Binomial Distributions ===" . PHP_EOL . PHP_EOL;
 
-$n = 750;            // Sample size (attendees)
-$p = 0.65;           // Probability of preferring Python
-$q = 1.0 - $p;       // Probability of preferring Ruby
-$k = 500;            // Room capacity
+$n = 750; // Sample size (attendees)
+$p = 0.65; // Probability of preferring Python
+$q = 1.0 - $p; // Probability of preferring Ruby
+$k = 500; // Room capacity
 
 // For a binomial distribution B(n, p):
 //   mean  = n * p
@@ -40,8 +40,12 @@ echo PHP_EOL;
 // Normal approximation with continuity correction
 $normal = new NormalDist($mu, $sigma);
 $probNormal = $normal->cdf($k + 0.5);
-echo "Normal approximation: P(X <= " . $k . ") = "
-    . round($probNormal, 4) . PHP_EOL;
+echo
+    "Normal approximation: P(X <= "
+        . $k
+        . ") = "
+        . round($probNormal, 4)
+        . PHP_EOL;
 
 // Exact binomial calculation using log-space arithmetic.
 // P(X <= k) = sum from r=0 to k of C(n,r) * p^r * q^(n-r)
@@ -57,7 +61,7 @@ $logTerms = [];
 for ($r = 0; $r <= $k; $r++) {
     // log(C(n,r)) = log(n!) - log(r!) - log((n-r)!)
     $logBinom = $logFact[$n] - $logFact[$r] - $logFact[$n - $r];
-    $logTerms[] = $logBinom + $r * log($p) + ($n - $r) * log($q);
+    $logTerms[] = $logBinom + ($r * log($p)) + (($n - $r) * log($q));
 }
 // Log-sum-exp for numerical stability
 $maxLog = max($logTerms);
@@ -67,8 +71,12 @@ foreach ($logTerms as $logTerm) {
 }
 $probExact = exp($maxLog + log($sum));
 
-echo "Exact binomial:        P(X <= " . $k . ") = "
-    . round($probExact, 4) . PHP_EOL;
+echo
+    "Exact binomial:        P(X <= "
+        . $k
+        . ") = "
+        . round($probExact, 4)
+        . PHP_EOL;
 
 // Monte Carlo simulation approximation
 $seed = 8675309;
@@ -78,7 +86,7 @@ $successes = 0;
 for ($i = 0; $i < $trials; $i++) {
     $count = 0;
     for ($j = 0; $j < $n; $j++) {
-        if (mt_rand() / mt_getrandmax() < $p) {
+        if ((mt_rand() / mt_getrandmax()) < $p) {
             $count++;
         }
     }
@@ -87,14 +95,25 @@ for ($i = 0; $i < $trials; $i++) {
     }
 }
 $probSimulation = $successes / $trials;
-echo "Simulation (" . $trials . " trials): P(X <= " . $k . ") = "
-    . round($probSimulation, 4) . PHP_EOL;
+echo
+    "Simulation ("
+        . $trials
+        . " trials): P(X <= "
+        . $k
+        . ") = "
+        . round($probSimulation, 4)
+        . PHP_EOL;
 
-echo PHP_EOL . "All three methods should give approximately the same result (~0.84)."
-    . PHP_EOL;
+echo
+    PHP_EOL
+        . "All three methods should give approximately the same result (~0.84)."
+        . PHP_EOL;
 
 // --- Additional: What capacity is needed for 99% confidence? ---
 echo PHP_EOL . "--- Capacity Planning ---" . PHP_EOL;
 $needed = $normal->invCdfRounded(0.99, 0);
-echo "For 99% confidence, room capacity should be: "
-    . $needed . " seats" . PHP_EOL;
+echo
+    "For 99% confidence, room capacity should be: "
+        . $needed
+        . " seats"
+        . PHP_EOL;

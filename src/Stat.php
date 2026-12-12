@@ -2238,6 +2238,46 @@ class Stat
     }
 
     /**
+     * Shrink an observed proportion toward a supplied prior proportion.
+     *
+     * The prior weight is measured in equivalent observations. With zero
+     * observations and positive weight, the result is the prior proportion.
+     *
+     * @throws InvalidDataInputException If counts, prior, or weight are invalid.
+     */
+    public static function shrinkProportion(
+        int $successes,
+        int $total,
+        float $priorProportion,
+        float $priorWeight,
+    ): float {
+        if ($total < 0 || $successes < 0 || $successes > $total) {
+            throw new InvalidDataInputException("Counts must satisfy 0 <= successes <= total.");
+        }
+        if (!is_finite($priorProportion) || $priorProportion < 0.0 || $priorProportion > 1.0) {
+            throw new InvalidDataInputException("Prior proportion must be finite and between 0 and 1 inclusive.");
+        }
+        if (!is_finite($priorWeight) || $priorWeight < 0.0 || $total === 0 && $priorWeight === 0.0) {
+            throw new InvalidDataInputException(
+                "Prior weight must be finite and nonnegative, with a positive total weight.",
+            );
+        }
+        if ($total === 0) {
+            return $priorProportion;
+        }
+
+        // Compute the weighted average without overflowing total + priorWeight.
+        if ($priorWeight > $total) {
+            $ratio = $total / $priorWeight;
+            $observedWeight = $ratio / (1.0 + $ratio);
+        } else {
+            $observedWeight = 1.0 / (1.0 + ($priorWeight / $total));
+        }
+
+        return (($successes / $total) * $observedWeight) + ($priorProportion * (1.0 - $observedWeight));
+    }
+
+    /**
      * Compare two independent binomial proportions (A minus B).
      *
      * The Newcombe interval is always two-sided. Fisher's exact test uses the

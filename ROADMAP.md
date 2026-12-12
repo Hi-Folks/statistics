@@ -1,8 +1,8 @@
 # Roadmap: proportions, comparisons, and trustworthy estimates
 
 This roadmap records a proposed extension of the statistics library. It is a
-plan; checked items have been implemented. The next planned feature is R10,
-shrinkage for small groups, as a separate change.
+plan; checked items have been implemented. The next planned feature is R7,
+Kaplan–Meier survival estimation, as a separate change.
 
 ## Scope and principles
 
@@ -102,12 +102,12 @@ Stat::shrinkProportion(
 ): float;
 ```
 
-- [ ] Implement `(successes + priorProportion * priorWeight) / (total + priorWeight)`
+- [x] Implement `(successes + priorProportion * priorWeight) / (total + priorWeight)`
   with well-defined validation and zero-denominator behavior. A group with no
   observations and positive prior weight returns the prior proportion.
-- [ ] Test prior 13.5%, weight 100: 2/2 ≈ 15.20%, 18/64 ≈ 19.21%, plus
+- [x] Test prior 13.5%, weight 100: 2/2 ≈ 15.20%, 18/64 ≈ 19.21%, plus
   boundary and invalid cases.
-- [ ] Explain that the prior and weight affect results and that shrinkage does
+- [x] Explain that the prior and weight affect results and that shrinkage does
   not guarantee a fair ranking. This fixed-prior calculation does not require
   a Beta distribution and is not automatically empirical Bayes. Estimating
   prior parameters from groups is a separate possible follow-up.

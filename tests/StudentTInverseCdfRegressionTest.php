@@ -48,10 +48,10 @@ class StudentTInverseCdfRegressionTest extends TestCase
         (new StudentT(1))->invCdf(5e-324);
     }
 
-    public function test_degrees_of_freedom_above_supported_range_throw(): void
+    public function test_degrees_of_freedom_above_former_limit(): void
     {
-        $this->expectException(\RuntimeException::class);
-        (new StudentT(1000001))->invCdf(0.975);
+        // SciPy 1.18.1 scipy.stats.t.ppf(0.975, 1000001).
+        self::assertEqualsWithDelta(1.9599663568117345, (new StudentT(1000001))->invCdf(0.975), 1e-8);
     }
 
     #[DataProvider("invalidProbabilities")]

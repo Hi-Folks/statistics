@@ -1982,11 +1982,11 @@ $t->invCdf(0.5);    // 0.0 (median)
 $t->invCdfRounded(0.975, 3); // 2.228
 ```
 
-`invCdf()` requires a finite probability strictly between 0 and 1. Its
-quantile calculation supports degrees of freedom up to 1,000,000. It throws
-`RuntimeException` if the degrees of freedom exceed that limit, the result is
-outside the floating-point range, or the numerical calculation fails to
-converge. `invCdfRounded()` uses the same calculation and limits.
+`invCdf()` requires a finite probability strictly between 0 and 1. For degrees
+of freedom above 1,000,000, it uses an approximation based on the normal
+distribution. It throws `RuntimeException` if the result is outside the
+floating-point range or the numerical calculation fails to converge.
+`invCdfRounded()` uses the same calculation.
 
 ## `KaplanMeier` class
 

@@ -68,18 +68,31 @@ class StudentT
      * @param float $p Probability in (0, 1) exclusive.
      * @return float The t-value such that cdf(t) = p.
      * @throws InvalidDataInputException If p is not finite and in (0, 1).
-     * @throws \RuntimeException If degrees of freedom exceed 1,000,000 or the quantile cannot be calculated reliably.
+     * @throws \RuntimeException If the quantile cannot be calculated reliably.
      */
     public function invCdf(float $p): float
     {
         if (!is_finite($p) || $p <= 0.0 || $p >= 1.0) {
             throw new InvalidDataInputException("p must be in the range (0, 1) exclusive.");
         }
-        if (!is_finite($this->df) || $this->df > 1000000.0 || ($this->df / 2.0) === 0.0) {
+        if (!is_finite($this->df) || ($this->df / 2.0) === 0.0) {
             throw new \RuntimeException("Degrees of freedom cannot be used for a reliable quantile.");
         }
         if ($p === 0.5) {
             return 0.0;
+        }
+        if ($this->df > 1000000.0) {
+            // Cornish–Fisher expansion around the normal quantile. Multiplying
+            // by inverse df avoids overflow for very large degrees of freedom.
+            $z = (new NormalDist())->invCdf($p);
+            $z2 = $z * $z;
+            $inverseDf = 1.0 / $this->df;
+
+            return (
+                $z
+                    + ((($z * ($z2 + 1.0)) / 4.0) * $inverseDf)
+                    + ((($z * ((5.0 * $z2 * $z2) + (16.0 * $z2) + 3.0)) / 96.0) * $inverseDf * $inverseDf)
+            );
         }
 
         // For central probabilities invert I_y(1/2, df/2), y=t²/(df+t²).

@@ -140,7 +140,7 @@ $result = Stat::kaplanMeier($durations, $events); // table and median
 
 The following APIs are illustrative and should be reviewed before each change.
 
-- [ ] **R3: risk and odds ratios.** `Stat::proportionRiskRatio(...)` and
+- [x] **R3: risk and odds ratios.** `Stat::proportionRiskRatio(...)` and
   `Stat::proportionOddsRatio(...)`, each with a documented interval method.
   Define zero-cell behavior and allow corrections only when explicitly chosen.
   Verify the 47/144 vs 2/218 example with a named reference method.

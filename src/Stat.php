@@ -2293,6 +2293,136 @@ class Stat
     }
 
     /**
+     * Compare two independent proportions as a risk ratio (A divided by B).
+     *
+     * The interval is an approximate log-Wald interval. With a zero cell,
+     * optional correction adds 0.5 to all four cells.
+     *
+     * @return array{ratio: float|null, lower: float|null, upper: float|null, corrected: bool, intervalMethod: string}
+     * @throws InvalidDataInputException If counts or confidence level are invalid.
+     */
+    public static function proportionRiskRatio(
+        int $successesA,
+        int $totalA,
+        int $successesB,
+        int $totalB,
+        float $confidenceLevel = 0.95,
+        bool $zeroCorrection = false,
+    ): array {
+        return self::proportionRatio(
+            $successesA,
+            $totalA,
+            $successesB,
+            $totalB,
+            $confidenceLevel,
+            $zeroCorrection,
+            false,
+        );
+    }
+
+    /**
+     * Compare two independent proportions as a sample odds ratio (A divided by B).
+     *
+     * The interval is an approximate log-Wald interval. With a zero cell,
+     * optional correction adds 0.5 to all four cells.
+     *
+     * @return array{ratio: float|null, lower: float|null, upper: float|null, corrected: bool, intervalMethod: string}
+     * @throws InvalidDataInputException If counts or confidence level are invalid.
+     */
+    public static function proportionOddsRatio(
+        int $successesA,
+        int $totalA,
+        int $successesB,
+        int $totalB,
+        float $confidenceLevel = 0.95,
+        bool $zeroCorrection = false,
+    ): array {
+        return self::proportionRatio(
+            $successesA,
+            $totalA,
+            $successesB,
+            $totalB,
+            $confidenceLevel,
+            $zeroCorrection,
+            true,
+        );
+    }
+
+    /** @return array{ratio: float|null, lower: float|null, upper: float|null, corrected: bool, intervalMethod: string} */
+    private static function proportionRatio(
+        int $successesA,
+        int $totalA,
+        int $successesB,
+        int $totalB,
+        float $confidenceLevel,
+        bool $zeroCorrection,
+        bool $odds,
+    ): array {
+        if (
+            $totalA <= 0
+            || $totalB <= 0
+            || $successesA < 0
+            || $successesB < 0
+            || $successesA > $totalA
+            || $successesB > $totalB
+        ) {
+            throw new InvalidDataInputException(
+                "Counts must satisfy 0 <= successes <= total and total > 0 for each group.",
+            );
+        }
+        if (!is_finite($confidenceLevel) || $confidenceLevel < 1e-12 || $confidenceLevel > (1.0 - 1e-12)) {
+            throw new InvalidDataInputException("Confidence level must be between 1e-12 and 1 - 1e-12 inclusive.");
+        }
+
+        $a = (float) $successesA;
+        $b = (float) ($totalA - $successesA);
+        $c = (float) $successesB;
+        $d = (float) ($totalB - $successesB);
+        $corrected = $zeroCorrection && ($a === 0.0 || $b === 0.0 || $c === 0.0 || $d === 0.0);
+        if ($corrected) {
+            $a += 0.5;
+            $b += 0.5;
+            $c += 0.5;
+            $d += 0.5;
+        }
+
+        $result = [
+            "ratio" => null,
+            "lower" => null,
+            "upper" => null,
+            "corrected" => $corrected,
+            "intervalMethod" => "log-wald",
+        ];
+        if ($c === 0.0 || $odds && $b === 0.0) {
+            return $result;
+        }
+        if ($a === 0.0 || $odds && $d === 0.0) {
+            $result["ratio"] = 0.0;
+
+            return $result;
+        }
+
+        if ($odds) {
+            $logRatio = log($a) + log($d) - log($b) - log($c);
+            $variance = (1.0 / $a) + (1.0 / $b) + (1.0 / $c) + (1.0 / $d);
+        } else {
+            $logRatio = log($a) - log($a + $b) - log($c) + log($c + $d);
+            $variance = (($b / $a) / ($a + $b)) + (($d / $c) / ($c + $d));
+        }
+        $result["ratio"] = exp($logRatio);
+        // A zero estimated variance cannot provide a meaningful log-Wald interval.
+        if ($variance <= 0.0) {
+            return $result;
+        }
+        $z = -(new NormalDist(0.0, 1.0))->invCdf((1.0 - $confidenceLevel) / 2.0);
+        $margin = $z * sqrt($variance);
+        $result["lower"] = exp($logRatio - $margin);
+        $result["upper"] = exp($logRatio + $margin);
+
+        return $result;
+    }
+
+    /**
      * Compare two independent binomial proportions (A minus B).
      *
      * The Newcombe interval is always two-sided. Fisher's exact test uses the

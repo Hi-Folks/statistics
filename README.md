@@ -110,6 +110,8 @@ The various mathematical statistics are listed below:
 | `confidenceInterval()` | confidence interval for the mean using the normal (z) distribution |
 | `proportionConfidenceInterval()` | Wilson or exact Clopper–Pearson confidence interval for a proportion |
 | `proportionTestTwoSample()` | compare two independent proportions with a confidence interval and p-value |
+| `proportionRiskRatio()` | compare two proportions as a risk ratio with a confidence interval |
+| `proportionOddsRatio()` | compare two proportions as an odds ratio with a confidence interval |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
 | `kaplanMeier()` | estimate a survival table and median from right-censored observations |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
@@ -884,6 +886,46 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### How do two proportions compare as a ratio?
+
+Suppose 30 out of 100 observations in group A have an outcome, compared with
+20 out of 100 in group B. The **risk ratio** is 1.5: the observed proportion in
+group A is 1.5 times the observed proportion in group B.
+
+```php
+$risk = Stat::proportionRiskRatio(30, 100, 20, 100);
+// $risk['ratio'] ≈ 1.5; 95% interval ≈ 0.916 to 2.456
+
+$odds = Stat::proportionOddsRatio(30, 100, 20, 100);
+// $odds['ratio'] ≈ 1.714; 95% interval ≈ 0.895 to 3.285
+```
+
+The risk ratio compares proportions and is often easier to explain. The odds
+ratio compares **odds** (successes divided by failures); it is useful in
+case-control studies and logistic regression. An odds ratio is not generally
+the same as a risk ratio, especially when outcomes are common. Both methods
+compare group A to group B and assume independent observations within and
+between groups.
+
+Each result contains `ratio`, `lower`, `upper`, `corrected`, and
+`intervalMethod` (`log-wald`). The default 95% interval is an approximate
+two-sided log-Wald interval; use `confidenceLevel: 0.90` for a 90% interval.
+The approximation can be unreliable for small counts, even when a correction
+is used. A ratio describes an association and does not establish causation.
+
+No correction is applied by default. If a denominator is zero and the ratio is
+not finite, `ratio` is `null`. A zero numerator can give a ratio of zero, but
+the log-Wald bounds are `null`; bounds are also `null` when the estimated
+variance is zero. These cases do not mean there is no uncertainty. To request
+the Haldane–Anscombe correction, pass `zeroCorrection: true`: if any of the
+four success/failure counts is zero, 0.5 is added to **all four** counts before
+calculating the ratio and interval. The result reports `corrected: true` when
+this was applied. A correction changes the estimate and should be reported.
+
+Both groups require positive totals and success counts between zero and their
+totals. Confidence levels must be between `1e-12` and `1 - 1e-12`, inclusive;
+invalid inputs throw `InvalidDataInputException`.
 
 #### How can we account for a small sample?
 

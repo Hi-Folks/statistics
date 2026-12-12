@@ -2181,8 +2181,12 @@ class Stat
     /**
      * Estimate a binomial proportion with a Wilson or exact Clopper–Pearson interval.
      *
+     * The exact method supports at most one billion trials. Both methods accept
+     * confidence levels from 1e-12 to 1 - 1e-12, inclusive.
+     *
      * @return array{proportion: float, lower: float, upper: float}
      * @throws InvalidDataInputException If counts, confidence level, or method are invalid.
+     * @throws \RuntimeException If the exact numerical calculation does not converge.
      */
     public static function proportionConfidenceInterval(
         int $successes,
@@ -2193,11 +2197,14 @@ class Stat
         if ($total <= 0 || $successes < 0 || $successes > $total) {
             throw new InvalidDataInputException("Counts must satisfy 0 <= successes <= total and total > 0.");
         }
-        if (!is_finite($confidenceLevel) || $confidenceLevel <= 0.0 || $confidenceLevel >= 1.0) {
-            throw new InvalidDataInputException("Confidence level must be finite and between 0 and 1 exclusive.");
+        if (!is_finite($confidenceLevel) || $confidenceLevel < 1e-12 || $confidenceLevel > (1.0 - 1e-12)) {
+            throw new InvalidDataInputException("Confidence level must be between 1e-12 and 1 - 1e-12 inclusive.");
         }
         if ($method !== "wilson" && $method !== "exact") {
             throw new InvalidDataInputException("Unknown proportion confidence interval method.");
+        }
+        if ($method === "exact" && $total > 1000000000) {
+            throw new InvalidDataInputException("Exact intervals support a total of at most 1,000,000,000 trials.");
         }
 
         $proportion = $successes / $total;

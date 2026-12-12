@@ -72,6 +72,46 @@ class ProportionConfidenceIntervalTest extends TestCase
         ];
     }
 
+    public function test_large_rare_exact_interval_against_statsmodels(): void
+    {
+        // statsmodels 0.15.0, beta method, 95% confidence; relative tolerance 1e-5.
+        $result = Stat::proportionConfidenceInterval(1, 1000000000, method: "exact");
+        self::assertEqualsWithDelta(2.53178079839694e-11, $result["lower"], 2.53178079839694e-16);
+        self::assertEqualsWithDelta(5.571643429123389e-9, $result["upper"], 5.571643429123389e-14);
+    }
+
+    #[DataProvider("extremeConfidenceExamples")]
+    public function test_supported_extreme_confidence_levels(
+        float $confidence,
+        string $method,
+        float $lower,
+        float $upper,
+    ): void {
+        $result = Stat::proportionConfidenceInterval(5, 10, $confidence, $method);
+        self::assertEqualsWithDelta($lower, $result["lower"], 1e-8);
+        self::assertEqualsWithDelta($upper, $result["upper"], 1e-8);
+    }
+
+    /** @return array<string, array{float, string, float, float}> */
+    public static function extremeConfidenceExamples(): array
+    {
+        // statsmodels 0.15.0: proportion_confint with wilson or beta method.
+        return [
+            "wilson minimum" => [1e-12, "wilson", 0.4999999999998018, 0.5000000000001982],
+            "wilson maximum" => [1.0 - 1e-12, "wilson", 0.04293170107404365, 0.9570682989259564],
+            "exact minimum" => [1e-12, "exact", 0.45169415622347064, 0.5483058437765294],
+            "exact maximum" => [1.0 - 1e-12, "exact", 0.0011479622550317505, 0.9988520377449682],
+        ];
+    }
+
+    public function test_exact_interval_is_symmetric_under_reversing_outcomes(): void
+    {
+        $forward = Stat::proportionConfidenceInterval(2, 218, method: "exact");
+        $reversed = Stat::proportionConfidenceInterval(216, 218, method: "exact");
+        self::assertEqualsWithDelta($forward["lower"], 1.0 - $reversed["upper"], 1e-14);
+        self::assertEqualsWithDelta($forward["upper"], 1.0 - $reversed["lower"], 1e-14);
+    }
+
     #[DataProvider("invalidInputs")]
     public function test_invalid_inputs_throw(int $successes, int $total, float $confidence, string $method): void
     {
@@ -91,6 +131,9 @@ class ProportionConfidenceIntervalTest extends TestCase
             "one confidence" => [1, 10, 1.0, "wilson"],
             "nan confidence" => [1, 10, NAN, "wilson"],
             "infinite confidence" => [1, 10, INF, "wilson"],
+            "confidence below supported range" => [1, 10, 1e-13, "wilson"],
+            "confidence above supported range" => [1, 10, 1.0 - 1e-13, "exact"],
+            "exact total above supported range" => [1, 1000000001, 0.95, "exact"],
             "unknown method" => [1, 10, 0.95, "unknown"],
         ];
     }

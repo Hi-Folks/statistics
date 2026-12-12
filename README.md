@@ -874,6 +874,10 @@ Wilson is the default for a shorter interval with good coverage in many cases.
 Both methods require independent trials with a common success probability.
 Counts must satisfy `0 <= successes <= total` and `total > 0`; invalid inputs
 or methods throw `InvalidDataInputException`.
+Both methods accept confidence levels from `1e-12` to `1 - 1e-12`, inclusive.
+The exact method supports at most one billion trials; larger totals are rejected
+because its numerical calculation has not been validated beyond that limit.
+Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.

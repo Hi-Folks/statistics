@@ -18,7 +18,7 @@
         "php": "^8.2"
     },
     "require-dev": {
-        "carthage-software/mago": "^1.65.1",
+        "carthage-software/mago": "1.65.1",
         "phpstan/phpstan": "^2",
         "phpstan/phpstan-phpunit": "^2.0",
         "phpunit/phpunit": "^11.0",

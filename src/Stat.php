@@ -2179,6 +2179,59 @@ class Stat
     }
 
     /**
+     * Adjust p-values for multiple comparisons, preserving their keys and order.
+     *
+     * @param array<mixed> $pValues Numeric finite p-values between 0 and 1.
+     * @return array<int|string, float>
+     * @throws InvalidDataInputException If a p-value or method is invalid.
+     */
+    public static function adjustPValues(array $pValues, string $method = "holm"): array
+    {
+        if (!in_array($method, ["holm", "bonferroni", "benjamini-hochberg"], true)) {
+            throw new InvalidDataInputException("Unknown p-value adjustment method.");
+        }
+
+        $adjusted = [];
+        foreach ($pValues as $key => $pValue) {
+            if (!is_int($pValue) && !is_float($pValue) || !is_finite($pValue) || $pValue < 0 || $pValue > 1) {
+                throw new InvalidDataInputException("P-values must be finite numbers between 0 and 1 inclusive.");
+            }
+            $adjusted[$key] = (float) $pValue;
+        }
+        $count = count($adjusted);
+        if ($count === 0) {
+            return [];
+        }
+        if ($method === "bonferroni") {
+            foreach ($adjusted as $key => $pValue) {
+                $adjusted[$key] = min(1.0, $pValue * $count);
+            }
+
+            return $adjusted;
+        }
+
+        $sorted = $adjusted;
+        asort($sorted, SORT_NUMERIC);
+        $keys = array_keys($sorted);
+        if ($method === "holm") {
+            $previous = 0.0;
+            foreach ($keys as $index => $key) {
+                $previous = min(1.0, max($previous, $sorted[$key] * ($count - $index)));
+                $adjusted[$key] = $previous;
+            }
+        } else {
+            $previous = 1.0;
+            for ($index = $count - 1; $index >= 0; $index--) {
+                $key = $keys[$index];
+                $previous = min($previous, ($sorted[$key] * $count) / ($index + 1));
+                $adjusted[$key] = $previous;
+            }
+        }
+
+        return $adjusted;
+    }
+
+    /**
      * Estimate time to an event from right-censored observations.
      *
      * @param array<mixed> $durations List of finite nonnegative observation times.

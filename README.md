@@ -112,6 +112,7 @@ The various mathematical statistics are listed below:
 | `proportionTestTwoSample()` | compare two independent proportions with a confidence interval and p-value |
 | `proportionRiskRatio()` | compare two proportions as a risk ratio with a confidence interval |
 | `proportionOddsRatio()` | compare two proportions as an odds ratio with a confidence interval |
+| `adjustPValues()` | adjust p-values for multiple comparisons |
 | `shrinkProportion()` | shrink an observed proportion toward a chosen prior proportion |
 | `kaplanMeier()` | estimate a survival table and median from right-censored observations |
 | `zTest()` | one-sample Z-test — tests whether the sample mean differs significantly from a hypothesized population mean |
@@ -886,6 +887,40 @@ Floating-point calculations remain approximate, including for the exact method.
 
 See [the runnable proportion interval example](examples/proportion_confidence_interval.php)
 for a comparison of small and larger samples.
+
+#### How should I interpret several statistical tests together?
+
+When you perform several tests, some can appear significant by chance. Adjusting
+the p-values helps account for the fact that you are considering them as a
+group. For example, suppose four independent analyses produce these p-values:
+
+```php
+$pValues = [0.01, 0.04, 0.03, 0.005];
+$adjusted = Stat::adjustPValues($pValues);
+// Holm adjustment: [0.03, 0.06, 0.06, 0.02]
+```
+
+At a 0.05 threshold, the first and fourth adjusted values are below the
+threshold. Decide which tests belong to the same group of comparisons before
+looking at their results. Adjusted p-values do not measure the probability that
+an individual finding is true, and they do not establish the size or importance
+of an effect.
+
+The default `holm` method controls the chance of one or more false positives
+across the group. The `bonferroni` method also controls that chance but can be
+more conservative. The `benjamini-hochberg` method instead controls the expected
+proportion of false discoveries among rejected hypotheses under independence or
+certain positive-dependence conditions; it is often useful for exploratory work.
+
+```php
+$bonferroni = Stat::adjustPValues($pValues, method: 'bonferroni');
+$bh = Stat::adjustPValues($pValues, method: 'benjamini-hochberg');
+```
+
+The input can be an array with numeric or string keys. The output preserves
+those keys and their order. Each p-value must be a finite number between 0 and
+1, inclusive; an empty input returns an empty array. Invalid values or an
+unknown method throw `InvalidDataInputException`.
 
 #### How do two proportions compare as a ratio?
 

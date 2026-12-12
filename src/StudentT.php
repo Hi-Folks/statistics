@@ -63,39 +63,96 @@ class StudentT
     }
 
     /**
-     * Inverse CDF (quantile function) using Newton-Raphson iteration.
+     * Inverse CDF (quantile function).
      *
      * @param float $p Probability in (0, 1) exclusive.
      * @return float The t-value such that cdf(t) = p.
-     * @throws InvalidDataInputException If p is not in (0, 1).
+     * @throws InvalidDataInputException If p is not finite and in (0, 1).
+     * @throws \RuntimeException If degrees of freedom exceed 1,000,000 or the quantile cannot be calculated reliably.
      */
     public function invCdf(float $p): float
     {
-        if ($p <= 0.0 || $p >= 1.0) {
+        if (!is_finite($p) || $p <= 0.0 || $p >= 1.0) {
             throw new InvalidDataInputException("p must be in the range (0, 1) exclusive.");
         }
-
-        // Use normal approximation as initial guess
-        $normalDist = new NormalDist(0.0, 1.0);
-        $x = $normalDist->invCdf($p);
-
-        // Newton-Raphson iteration
-        $maxIter = 100;
-        $tol = 1e-12;
-        for ($i = 0; $i < $maxIter; $i++) {
-            $fx = $this->cdf($x) - $p;
-            $fpx = $this->pdf($x);
-            if ($fpx < 1e-15) {
-                break;
-            }
-            $delta = $fx / $fpx;
-            $x -= $delta;
-            if (abs($delta) < $tol) {
-                break;
-            }
+        if (!is_finite($this->df) || $this->df > 1000000.0 || ($this->df / 2.0) === 0.0) {
+            throw new \RuntimeException("Degrees of freedom cannot be used for a reliable quantile.");
+        }
+        if ($p === 0.5) {
+            return 0.0;
         }
 
-        return $x;
+        // For central probabilities invert I_y(1/2, df/2), y=t²/(df+t²).
+        // For tails invert I_x(df/2, 1/2), x=df/(df+t²). Logarithms
+        // preserve the small tail even when x itself underflows to zero.
+        $central = $p > 0.25 && $p < 0.75;
+        $target = $central ? 2.0 * abs($p - 0.5) : 2.0 * min($p, 1.0 - $p);
+        $logTarget = log($target);
+        $logDf = log($this->df);
+        $valueAt = function (float $logT) use ($central, $logDf): float {
+            $v = (2.0 * $logT) - $logDf;
+            $logX = $v > 0.0 ? -$v - log1p(exp(-$v)) : -log1p(exp($v));
+            $logY = $v < 0.0 ? $v - log1p(exp($v)) : -log1p(exp(-$v));
+
+            return $central
+                ? $this->logRegularizedBeta(0.5, $this->df / 2.0, $logY, $logX)
+                : $this->logRegularizedBeta($this->df / 2.0, 0.5, $logX, $logY);
+        };
+        $low = log(PHP_FLOAT_MIN) - 36.0;
+        $high = log(PHP_FLOAT_MAX);
+        $lowValue = $valueAt($low);
+        $highValue = $valueAt($high);
+        if (!is_finite($lowValue) && $lowValue !== -INF || !is_finite($highValue) && $highValue !== -INF) {
+            throw new \RuntimeException("Student t quantile could not be calculated reliably.");
+        }
+        if (
+            $central
+                ? $lowValue > $logTarget || $highValue < $logTarget
+                : $lowValue < $logTarget || $highValue > $logTarget
+        ) {
+            throw new \RuntimeException("Student t quantile is outside the representable range.");
+        }
+        for ($i = 0; $i < 100; $i++) {
+            $mid = $low + (($high - $low) / 2.0);
+            if ($mid === $low || $mid === $high) {
+                break;
+            }
+            $value = $valueAt($mid);
+            if (is_nan($value) || $value === INF) {
+                throw new \RuntimeException("Student t quantile could not be calculated reliably.");
+            }
+            if ($central ? $value < $logTarget : $value > $logTarget) {
+                $low = $mid;
+            } else {
+                $high = $mid;
+            }
+        }
+        $magnitude = exp($low + (($high - $low) / 2.0));
+        if (!is_finite($magnitude) || $magnitude === 0.0) {
+            throw new \RuntimeException("Student t quantile is outside the representable range.");
+        }
+
+        return $p < 0.5 ? -$magnitude : $magnitude;
+    }
+
+    /** Logarithm of regularized incomplete beta, keeping its small tail in log space. */
+    private function logRegularizedBeta(float $a, float $b, float $logX, float $logOneMinusX): float
+    {
+        if ($logX > log(($a + 1.0) / ($a + $b + 2.0))) {
+            $logComplement = $this->logRegularizedBeta($b, $a, $logOneMinusX, $logX);
+
+            return log1p(-exp($logComplement));
+        }
+        $fraction = $this->incompleteBetaCf($a, $b, exp($logX), strict: true);
+
+        return (
+            ($a * $logX) + ($b * $logOneMinusX)
+            - log($a)
+            - self::logGamma($a)
+            - self::logGamma($b)
+                + self::logGamma($a + $b)
+                + log($fraction)
+        );
     }
 
     public function invCdfRounded(float $p, int $precision = 3): float
@@ -161,7 +218,7 @@ class StudentT
      * Continued fraction expansion for the incomplete beta function.
      * Uses the modified Lentz's algorithm.
      */
-    private function incompleteBetaCf(float $a, float $b, float $x): float
+    private function incompleteBetaCf(float $a, float $b, float $x, bool $strict = false): float
     {
         $maxIter = 200;
         $eps = 1e-15;
@@ -207,8 +264,12 @@ class StudentT
             $f *= $delta;
 
             if (abs($delta - 1.0) < $eps) {
-                break;
+                return $f;
             }
+        }
+
+        if ($strict) {
+            throw new \RuntimeException("Student t incomplete beta calculation did not converge.");
         }
 
         return $f;

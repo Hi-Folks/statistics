@@ -108,6 +108,7 @@ The various mathematical statistics are listed below:
 | `exponentialRegression()` | exponential regression — fits `y = a × e^(b×x)`, useful for exponential growth or decay |
 | `rSquared()` | coefficient of determination (R²) — proportion of variance explained by linear regression |
 | `confidenceInterval()` | confidence interval for the mean using the normal (z) distribution |
+| `tConfidenceInterval()` | Student t confidence interval for the mean using sample standard deviation |
 | `proportionConfidenceInterval()` | Wilson or exact Clopper–Pearson confidence interval for a proportion |
 | `proportionTestTwoSample()` | compare two independent proportions with a confidence interval and p-value |
 | `proportionRiskRatio()` | compare two proportions as a risk ratio with a confidence interval |
@@ -1203,6 +1204,44 @@ and between groups, with a common success probability within each group.
 Results are not rounded; extremely small probabilities may underflow to zero
 at floating-point limits.
 
+#### Stat::tConfidenceInterval() — What range is plausible for a population mean?
+
+When you estimate a population mean from a sample and do not know the
+population standard deviation, a Student t interval accounts for estimating
+that variability from the sample. This is especially useful for small samples
+when the population is approximately normally distributed.
+
+```php
+use HiFolks\Statistics\Stat;
+use HiFolks\Statistics\Statistics;
+
+$measurements = [2, 4, 4, 4, 5, 5, 7, 9];
+[$lower, $upper] = Stat::tConfidenceInterval($measurements);
+// 95% interval: approximately 3.21 to 6.79
+
+// The Statistics wrapper returns the same bounds:
+[$lower, $upper] = (new Statistics($measurements))->tConfidenceInterval(round: 2);
+```
+
+The interval is `mean ± t × standard error`, with one fewer degree of freedom
+than observations. The default confidence level is 95%; use `confidenceLevel`
+to choose another level and `round` to round the bounds. At least two finite
+numeric observations are required. The confidence level must be between
+`1e-12` and `1 - 1e-12`, inclusive. Invalid inputs or results outside the
+available floating-point range throw `InvalidDataInputException`; numerical
+nonconvergence raises `RuntimeException`.
+
+Observations should be independent and representative of the population. For a
+small sample, a strongly skewed distribution or outliers can make a t interval
+unreliable. If all observations are identical, this method returns the same
+value as both bounds; that does not prove there is no uncertainty about the
+population. In repeated sampling under the model assumptions, the procedure
+has the requested coverage; it does not assign a probability to the fixed mean.
+
+The existing `confidenceInterval()` method remains available and unchanged.
+It uses a normal critical value with the sample standard error, rather than a
+Student t critical value.
+
 #### Stat::confidenceInterval( array $data, float $confidenceLevel = 0.95, ?int $round = null )
 Return the confidence interval for the mean using the normal (z) distribution.
 
@@ -1942,6 +1981,12 @@ $t->invCdf(0.975);  // ≈ 2.228 (critical value for 95% two-sided test)
 $t->invCdf(0.5);    // 0.0 (median)
 $t->invCdfRounded(0.975, 3); // 2.228
 ```
+
+`invCdf()` requires a finite probability strictly between 0 and 1. Its
+quantile calculation supports degrees of freedom up to 1,000,000. It throws
+`RuntimeException` if the degrees of freedom exceed that limit, the result is
+outside the floating-point range, or the numerical calculation fails to
+converge. `invCdfRounded()` uses the same calculation and limits.
 
 ## `KaplanMeier` class
 

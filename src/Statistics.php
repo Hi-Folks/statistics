@@ -290,6 +290,17 @@ class Statistics
     }
 
     /**
+     * Return a Student t confidence interval for the mean.
+     *
+     * @return array{0: float, 1: float} [lower bound, upper bound]
+     * @see Stat::tConfidenceInterval()
+     */
+    public function tConfidenceInterval(float $confidenceLevel = 0.95, ?int $round = null): array
+    {
+        return Stat::tConfidenceInterval($this->numericalArray(), $confidenceLevel, $round);
+    }
+
+    /**
      * Perform a one-sample Z-test for the mean.
      *
      * @param  float  $populationMean  the hypothesized population mean

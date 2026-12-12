@@ -2893,6 +2893,65 @@ class Stat
     }
 
     /**
+     * Two-sided Student t confidence interval for a population mean.
+     *
+     * Uses the sample standard deviation and n - 1 degrees of freedom.
+     * Identical values return a zero-width interval at the sample mean.
+     *
+     * @param array<mixed> $data At least two finite numeric observations.
+     * @return array{0: float, 1: float} Lower and upper bounds.
+     * @throws InvalidDataInputException If input, confidence, or the computed bounds are invalid.
+     * @throws \RuntimeException If the numerical quantile calculation does not converge.
+     */
+    public static function tConfidenceInterval(
+        array $data,
+        float $confidenceLevel = 0.95,
+        ?int $round = null,
+    ): array {
+        $count = count($data);
+        if ($count < 2) {
+            throw new InvalidDataInputException("A t confidence interval requires at least two observations.");
+        }
+        if (!is_finite($confidenceLevel) || $confidenceLevel < 1e-12 || $confidenceLevel > (1.0 - 1e-12)) {
+            throw new InvalidDataInputException("Confidence level must be between 1e-12 and 1 - 1e-12 inclusive.");
+        }
+        foreach ($data as $value) {
+            if (!is_int($value) && !is_float($value) || !is_finite($value)) {
+                throw new InvalidDataInputException("Observations must be finite numbers.");
+            }
+        }
+        $mean = self::mean($data);
+        $standardError = self::sem($data);
+        if ($mean === null || !is_finite($mean) || !is_finite($standardError)) {
+            throw new InvalidDataInputException("Sample mean or standard error is not finite.");
+        }
+        if ($standardError === 0.0 && min($data) != max($data)) {
+            throw new InvalidDataInputException("Sample variation is too small to compute reliably.");
+        }
+
+        $margin = 0.0;
+        if ($standardError > 0.0) {
+            // Invert the smaller beta tail to retain precision near either endpoint.
+            $degreesOfFreedom = $count - 1;
+            if ($confidenceLevel <= 0.5) {
+                $y = self::inverseRegularizedBeta($confidenceLevel, 0.5, $degreesOfFreedom / 2.0);
+                $critical = sqrt($degreesOfFreedom * ($y / (1.0 - $y)));
+            } else {
+                $x = self::inverseRegularizedBeta(1.0 - $confidenceLevel, $degreesOfFreedom / 2.0, 0.5);
+                $critical = sqrt($degreesOfFreedom * ((1.0 - $x) / $x));
+            }
+            $margin = $critical * $standardError;
+        }
+        $lower = $mean - $margin;
+        $upper = $mean + $margin;
+        if (!is_finite($lower) || !is_finite($upper)) {
+            throw new InvalidDataInputException("Confidence interval bounds are not finite.");
+        }
+
+        return [Math::round($lower, $round), Math::round($upper, $round)];
+    }
+
+    /**
      * Perform a one-sample Z-test for the mean.
      *
      * Tests whether the sample mean differs significantly from a known

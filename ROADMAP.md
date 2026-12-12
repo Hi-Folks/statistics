@@ -174,7 +174,7 @@ The following APIs are illustrative and should be reviewed before each change.
 
 ## Separate follow-up and exclusions
 
-- [ ] Evaluate a t-based option for the existing mean `confidenceInterval()`
+- [x] Evaluate a t-based option for the existing mean `confidenceInterval()`
   when the population standard deviation is unknown. Preserve existing API
   behavior unless a change is deliberately designed and documented.
 - [ ] Consider an end-to-end article using realistic sales or conversion data

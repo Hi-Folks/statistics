@@ -1,6 +1,11 @@
 # Changelog
 
+## 1.6.1 - 2026-12-23
+
+- Fixed overflow and underflow in `Stat::geometricMean()`; negative values now throw InvalidDataInputException. (#113) Thanks to @Lelevinson for the Pull Request
+
 ## 1.6.0 - 2026-12-12
+
 - Add Wilson and exact Clopper–Pearson confidence intervals for a proportion with `proportionConfidenceInterval()`
 - Add `proportionTestTwoSample()` to compare two proportions with a z-test or Fisher's exact test
 - Add `shrinkProportion()` to adjust an observed proportion toward a chosen prior

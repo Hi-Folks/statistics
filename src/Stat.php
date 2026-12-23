@@ -1200,7 +1200,7 @@ class Stat
      * @param  int|null  $round whether to round the result
      * @return float geometric mean
      *
-     * @throws InvalidDataInputException if the data is empty
+     * @throws InvalidDataInputException if the data is empty or contains a negative value
      */
     public static function geometricMean(array $data, ?int $round = null): float
     {
@@ -1211,6 +1211,9 @@ class Stat
         // Add the logarithms, because the product can be too large or too small for a float.
         $sum = 0.0;
         foreach ($data as $value) {
+            if ($value < 0) {
+                throw new InvalidDataInputException("The data must not contain negative values.");
+            }
             $sum += log((float) $value);
         }
 

@@ -391,6 +391,18 @@ class StatTest extends TestCase
         $this->assertEqualsWithDelta(0.01, Stat::geometricMean(array_fill(0, 200, 0.01)), 1e-9);
     }
 
+    public function test_calculates_geometric_mean_with_negative_value(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Stat::geometricMean([-8]);
+    }
+
+    public function test_calculates_geometric_mean_with_zero_and_negative_value(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Stat::geometricMean([0, -8]);
+    }
+
     public function test_calculates_geometric_mean_with_empty_array(): void
     {
         $this->expectException(InvalidDataInputException::class);

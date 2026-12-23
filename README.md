@@ -190,7 +190,7 @@ $mean = Stat::trimmedMean([1, 2, 3, 4, 5], 0.0);
 ```
 
 #### Stat::geometricMean( array $data )
-The geometric mean indicates the central tendency or typical value of the data using the product of the values (as opposed to the arithmetic mean which uses their sum).
+The geometric mean indicates the central tendency or typical value of the data using the product of the values (as opposed to the arithmetic mean which uses their sum). If one of the values is zero, the result will be zero. If one of the values is negative, an `InvalidDataInputException` is thrown.
 
 ```php
 use HiFolks\Statistics\Stat;

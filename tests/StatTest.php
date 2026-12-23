@@ -382,6 +382,13 @@ class StatTest extends TestCase
     public function test_calculates_geometric_mean(): void
     {
         $this->assertEquals(36, Stat::geometricMean([54, 24, 36], 2));
+        $this->assertEquals(0, Stat::geometricMean([54, 0, 36]));
+    }
+
+    public function test_calculates_geometric_mean_of_many_values(): void
+    {
+        $this->assertEqualsWithDelta(100.0, Stat::geometricMean(array_fill(0, 200, 100)), 1e-9);
+        $this->assertEqualsWithDelta(0.01, Stat::geometricMean(array_fill(0, 200, 0.01)), 1e-9);
     }
 
     public function test_calculates_geometric_mean_with_empty_array(): void

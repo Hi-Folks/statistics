@@ -1208,13 +1208,13 @@ class Stat
         if ($count === 0) {
             throw new InvalidDataInputException("The data must not be empty.");
         }
-        $product = 1;
+        // Add the logarithms, because the product can be too large or too small for a float.
+        $sum = 0.0;
         foreach ($data as $value) {
-            $product *= $value;
+            $sum += log((float) $value);
         }
-        $geometricMean = $product ** (1 / $count);
 
-        return Math::round($geometricMean, $round);
+        return Math::round(exp($sum / $count), $round);
     }
 
     /**

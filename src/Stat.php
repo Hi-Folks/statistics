@@ -1991,17 +1991,14 @@ class Stat
                 "Linear regression requires at least two data points.",
             );
         }
-        $sumX = array_sum($x);
-        $sumY = array_sum($y);
-        $sumXX = 0;
-        $sumXY = 0;
-
-        foreach ($x as $key => $value) {
-            $sumXY += $value * $y[$key];
-            $sumXX += $value * $value;
-        }
 
         if ($proportional) {
+            $sumXX = 0;
+            $sumXY = 0;
+            foreach ($x as $key => $value) {
+                $sumXY += $value * $y[$key];
+                $sumXX += $value * $value;
+            }
             if ($sumXX == 0) {
                 throw new InvalidDataInputException(
                     "Proportional linear regression requires x values that are not all zeros.",
@@ -2012,13 +2009,26 @@ class Stat
             return [$slope, 0.0];
         }
 
-        $denominator = ($countX * $sumXX) - ($sumX * $sumX);
-        if ($denominator === 0) {
+        if (min($x) == max($x)) {
             throw new InvalidDataInputException(
                 "Linear regression, the inputs is constant.",
             );
         }
-        $slope = (($countX * $sumXY) - ($sumX * $sumY)) / $denominator;
+
+        // Use the distances from the means, because the sums of the products of large values
+        // such as timestamps differ by less than a float can hold.
+        $sumX = array_sum($x);
+        $sumY = array_sum($y);
+        $meanX = $sumX / $countX;
+        $meanY = $sumY / $countX;
+        $sumXX = 0.0;
+        $sumXY = 0.0;
+        foreach ($x as $key => $value) {
+            $sumXY += ($value - $meanX) * ($y[$key] - $meanY);
+            $sumXX += ($value - $meanX) ** 2;
+        }
+        $slope = $sumXY / $sumXX;
+
         $intercept = ($sumY - ($slope * $sumX)) / $countX;
 
         return [$slope, $intercept];

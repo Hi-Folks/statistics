@@ -2016,28 +2016,38 @@ class Stat
         }
 
         // Use the distances from the means, because the sums of the products of large values
-        // such as timestamps differ by less than a float can hold. The means are taken from the
-        // offsets to the first point, because the mean of large values can round to one of them.
-        $firstKey = array_key_first($x);
-        $offsetsX = [];
-        $offsetsY = [];
-        foreach ($x as $key => $value) {
-            $offsetsX[] = $value - $x[$firstKey];
-            $offsetsY[] = $y[$key] - $y[$firstKey];
-        }
-        $meanX = array_sum($offsetsX) / $countX;
-        $meanY = array_sum($offsetsY) / $countX;
+        // such as timestamps differ by less than a float can hold.
+        $centeredX = self::centered($x);
+        $centeredY = self::centered($y);
         $sumXX = 0.0;
         $sumXY = 0.0;
-        foreach ($offsetsX as $i => $offsetX) {
-            $sumXY += ($offsetX - $meanX) * ($offsetsY[$i] - $meanY);
-            $sumXX += ($offsetX - $meanX) ** 2;
+        foreach ($centeredX as $key => $value) {
+            $sumXY += $value * $centeredY[$key];
+            $sumXX += $value ** 2;
         }
         $slope = $sumXY / $sumXX;
 
         $intercept = (array_sum($y) - ($slope * array_sum($x))) / $countX;
 
         return [$slope, $intercept];
+    }
+
+    /**
+     * Distance of each value from the mean, with the same keys.
+     *
+     * The mean is taken from the offsets to the first value, because the mean of large values
+     * can round to one of them.
+     *
+     * @param  non-empty-array<int|float>  $values
+     * @return non-empty-array<float>
+     */
+    private static function centered(array $values): array
+    {
+        $first = $values[array_key_first($values)];
+        $offsets = array_map(static fn(int|float $value): int|float => $value - $first, $values);
+        $mean = array_sum($offsets) / count($offsets);
+
+        return array_map(static fn(int|float $offset): float => $offset - $mean, $offsets);
     }
 
     /**
@@ -2170,16 +2180,21 @@ class Stat
             );
         }
 
-        [$slope, $intercept] = self::linearRegression($x, $y, $proportional);
-        $meanY = self::mean($y);
+        [$slope] = self::linearRegression($x, $y, $proportional);
+        $centeredX = self::centered($x);
+        $centeredY = self::centered($y);
 
         $ssRes = 0.0;
         $ssTot = 0.0;
 
         foreach ($y as $key => $yi) {
-            $predicted = ($slope * $x[$key]) + $intercept;
-            $ssRes += ($yi - $predicted) ** 2;
-            $ssTot += ($yi - $meanY) ** 2;
+            // The intercept is not needed with centered values. For large x, it nearly cancels
+            // with the slope part and the prediction loses its precision.
+            $residual = $proportional
+                ? $yi - ($slope * $x[$key])
+                : $centeredY[$key] - ($slope * $centeredX[$key]);
+            $ssRes += $residual ** 2;
+            $ssTot += $centeredY[$key] ** 2;
         }
 
         if ($ssTot == 0) {

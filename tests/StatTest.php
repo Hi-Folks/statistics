@@ -824,6 +824,14 @@ class StatTest extends TestCase
         $this->assertEqualsWithDelta(1.0, Stat::rSquared($x, $y), 1e-9);
     }
 
+    public function test_r_squared_of_a_line_with_very_large_x(): void
+    {
+        $x = [1e16, 1e16 + 2, 1e16 + 4];
+
+        $this->assertEqualsWithDelta(1.0, Stat::rSquared($x, [0.1, 0.2, 0.3]), 1e-9);
+        $this->assertEqualsWithDelta(27 / 28, Stat::rSquared($x, [1, 3, 4]), 1e-9);
+    }
+
     public function test_calculates_linear_regression_when_the_mean_rounds_to_an_input(): void
     {
         $x = [10000000000000000.0, 10000000000000002.0];

@@ -2016,20 +2016,26 @@ class Stat
         }
 
         // Use the distances from the means, because the sums of the products of large values
-        // such as timestamps differ by less than a float can hold.
-        $sumX = array_sum($x);
-        $sumY = array_sum($y);
-        $meanX = $sumX / $countX;
-        $meanY = $sumY / $countX;
+        // such as timestamps differ by less than a float can hold. The means are taken from the
+        // offsets to the first point, because the mean of large values can round to one of them.
+        $firstKey = array_key_first($x);
+        $offsetsX = [];
+        $offsetsY = [];
+        foreach ($x as $key => $value) {
+            $offsetsX[] = $value - $x[$firstKey];
+            $offsetsY[] = $y[$key] - $y[$firstKey];
+        }
+        $meanX = array_sum($offsetsX) / $countX;
+        $meanY = array_sum($offsetsY) / $countX;
         $sumXX = 0.0;
         $sumXY = 0.0;
-        foreach ($x as $key => $value) {
-            $sumXY += ($value - $meanX) * ($y[$key] - $meanY);
-            $sumXX += ($value - $meanX) ** 2;
+        foreach ($offsetsX as $i => $offsetX) {
+            $sumXY += ($offsetX - $meanX) * ($offsetsY[$i] - $meanY);
+            $sumXX += ($offsetX - $meanX) ** 2;
         }
         $slope = $sumXY / $sumXX;
 
-        $intercept = ($sumY - ($slope * $sumX)) / $countX;
+        $intercept = (array_sum($y) - ($slope * array_sum($x))) / $countX;
 
         return [$slope, $intercept];
     }

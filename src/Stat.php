@@ -2190,9 +2190,7 @@ class Stat
         foreach ($y as $key => $yi) {
             // The intercept is not needed with centered values. For large x, it nearly cancels
             // with the slope part and the prediction loses its precision.
-            $residual = $proportional
-                ? $yi - ($slope * $x[$key])
-                : $centeredY[$key] - ($slope * $centeredX[$key]);
+            $residual = $proportional ? $yi - ($slope * $x[$key]) : $centeredY[$key] - ($slope * $centeredX[$key]);
             $ssRes += $residual ** 2;
             $ssTot += $centeredY[$key] ** 2;
         }

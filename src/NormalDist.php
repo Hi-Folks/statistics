@@ -334,7 +334,7 @@ class NormalDist
      * @return float The overlapping coefficient between 0.0 and 1.0.
      * @throws InvalidDataInputException If either distribution has sigma equal to zero.
      */
-    public function overlap(NormalDist $other): float
+    public function overlap(self $other): float
     {
         $x = $this;
         $y = $other;
@@ -368,7 +368,7 @@ class NormalDist
         return 1.0 - (abs($y->cdf($x1) - $x->cdf($x1)) + abs($y->cdf($x2) - $x->cdf($x2)));
     }
 
-    public function overlapRounded(NormalDist $other, int $precision = 3): float
+    public function overlapRounded(self $other, int $precision = 3): float
     {
         return round($this->overlap($other), $precision);
     }
@@ -384,17 +384,17 @@ class NormalDist
      * @return NormalDist A new NormalDist instance with the updated parameters.
      * @throws InvalidDataInputException If the argument is not a float or NormalDist.
      */
-    public function add(float|NormalDist $x2): NormalDist
+    public function add(float|self $x2): self
     {
-        if ($x2 instanceof NormalDist) {
+        if ($x2 instanceof self) {
             // Add the means and combine the variances (using the Pythagorean theorem)
             $newMu = $this->mu + $x2->mu;
             $newSigma = hypot($this->sigma, $x2->sigma);
             // sqrt(sigma1^2 + sigma2^2)
-            return new NormalDist($newMu, $newSigma);
+            return new self($newMu, $newSigma);
         }
         // Add a constant to the mean, sigma remains unchanged
-        return new NormalDist($this->mu + $x2, $this->sigma);
+        return new self($this->mu + $x2, $this->sigma);
     }
 
     /**
@@ -407,16 +407,16 @@ class NormalDist
      * @param float|NormalDist $x2 The value or NormalDist to subtract.
      * @return NormalDist A new NormalDist instance with the updated parameters.
      */
-    public function subtract(float|NormalDist $x2): NormalDist
+    public function subtract(float|self $x2): self
     {
-        if ($x2 instanceof NormalDist) {
+        if ($x2 instanceof self) {
             $newMu = $this->mu - $x2->mu;
             $newSigma = hypot($this->sigma, $x2->sigma);
 
-            return new NormalDist($newMu, $newSigma);
+            return new self($newMu, $newSigma);
         }
 
-        return new NormalDist($this->mu - $x2, $this->sigma);
+        return new self($this->mu - $x2, $this->sigma);
     }
 
     /**
@@ -429,7 +429,7 @@ class NormalDist
      * @param float $constant The constant by which to scale mu and sigma.
      * @return NormalDist A new NormalDist instance with scaled mu and sigma.
      */
-    public function multiply(float $constant): NormalDist
+    public function multiply(float $constant): self
     {
         return new self(
             $this->mu * $constant, // Scale the mean
@@ -448,7 +448,7 @@ class NormalDist
      * @return NormalDist A new NormalDist instance with scaled mu and sigma.
      * @throws InvalidDataInputException If the constant is zero.
      */
-    public function divide(float $constant): NormalDist
+    public function divide(float $constant): self
     {
         if ($constant === 0.0) {
             throw new InvalidDataInputException("Cannot divide by zero.");

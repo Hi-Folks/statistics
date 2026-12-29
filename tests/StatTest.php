@@ -806,6 +806,40 @@ class StatTest extends TestCase
         Stat::linearRegression([3, 3, 3, 3, 3], [1, 1, 1, 1, 1]);
     }
 
+    public function test_calculates_linear_regression_with_constant_float_x(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Stat::linearRegression([0.1, 0.1, 0.1], [1, 2, 3]);
+    }
+
+    public function test_calculates_linear_regression_with_timestamps(): void
+    {
+        // One value every half second: the slope is 4 per second
+        $x = [1767225600.0, 1767225600.5, 1767225601.0, 1767225601.5, 1767225602.0];
+        $y = [10, 12, 14, 16, 18];
+
+        [$slope, $intercept] = Stat::linearRegression($x, $y);
+        $this->assertEqualsWithDelta(4.0, $slope, 1e-9);
+        $this->assertEqualsWithDelta(18.0, ($slope * 1767225602.0) + $intercept, 1e-5);
+        $this->assertEqualsWithDelta(1.0, Stat::rSquared($x, $y), 1e-9);
+    }
+
+    public function test_r_squared_of_a_line_with_very_large_x(): void
+    {
+        $x = [1e16, 1e16 + 2, 1e16 + 4];
+
+        $this->assertEqualsWithDelta(1.0, Stat::rSquared($x, [0.1, 0.2, 0.3]), 1e-9);
+        $this->assertEqualsWithDelta(27 / 28, Stat::rSquared($x, [1, 3, 4]), 1e-9);
+    }
+
+    public function test_calculates_linear_regression_when_the_mean_rounds_to_an_input(): void
+    {
+        $x = [10000000000000000.0, 10000000000000002.0];
+
+        $this->assertEqualsWithDelta(1.0, Stat::linearRegression($x, [0.0, 2.0])[0], 1e-9);
+        $this->assertEqualsWithDelta(-1.0, Stat::linearRegression($x, [2.0, 0.0])[0], 1e-9);
+    }
+
     public function test_calculates_proportional_linear_regression(): void
     {
         [$slope, $intercept] = Stat::linearRegression(

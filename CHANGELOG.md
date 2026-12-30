@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.2 - 2026-12-29
+
+- Improve numerical accuracy in `Stat::linearRegression()` and `Stat::rSquared()` for large, closely spaced values such as timestamps. Constant floating-point x values now raise `InvalidDataInputException`. (#114) Thanks to @EnzoLaurenceau for the Pull Request.
+
 ## 1.6.1 - 2026-12-23
 
 - Fixed overflow and underflow in `Stat::geometricMean()`; negative values now throw InvalidDataInputException. (#113) Thanks to @Lelevinson for the Pull Request

@@ -23,6 +23,13 @@ class Statistics
     private array $values;
 
     /**
+     * The same values as in $values, but in their original order
+     *
+     * @var array<mixed>
+     */
+    private array $unsortedValues;
+
+    /**
      * Whether array contains not a numbers
      */
     private ?bool $containsNan = null;
@@ -34,6 +41,7 @@ class Statistics
         array $values = [],
     ) {
         $this->values = array_values($values);
+        $this->unsortedValues = $this->values;
         $this->originalArray = $values;
         sort($this->values);
     }
@@ -52,6 +60,7 @@ class Statistics
     public function stripZeroes(): self
     {
         $this->values = Arr::stripZeroes($this->values);
+        $this->unsortedValues = Arr::stripZeroes($this->unsortedValues);
 
         return $this;
     }
@@ -198,7 +207,7 @@ class Statistics
      */
     public function weightedMedian(array $weights, ?int $round = null): float
     {
-        return Stat::weightedMedian($this->numericalArray(), $weights, $round);
+        return Stat::weightedMedian($this->unsortedNumericalArray(), $weights, $round);
     }
 
     /**
@@ -383,7 +392,7 @@ class Statistics
      */
     public function chiSquaredTest(?array $expected = null, ?int $round = null): array
     {
-        return Stat::chiSquaredTest($this->numericalArray(), $expected, $round);
+        return Stat::chiSquaredTest($this->unsortedNumericalArray(), $expected, $round);
     }
 
     /**
@@ -594,7 +603,7 @@ class Statistics
      */
     public function harmonicMean(?int $round = null, ?array $weights = null): float
     {
-        return Stat::harmonicMean($this->numericalArray(), $weights, $round);
+        return Stat::harmonicMean($this->unsortedNumericalArray(), $weights, $round);
     }
 
     /**
@@ -626,6 +635,19 @@ class Statistics
         }
 
         return $this->values;
+    }
+
+    /**
+     * Same as numericalArray(), but in the original order.
+     * Needed when the values are matched by position with weights or expected counts.
+     *
+     * @return array<int|float>
+     */
+    private function unsortedNumericalArray(): array
+    {
+        $this->numericalArray();
+
+        return $this->unsortedValues;
     }
 
     /**

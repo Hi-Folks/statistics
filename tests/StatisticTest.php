@@ -212,6 +212,13 @@ class StatisticTest extends TestCase
         $this->assertEquals(48.0, Statistics::make([40, 60])->harmonicMean(1));
     }
 
+    public function test_harmonic_mean_matches_weights_with_unsorted_data(): void
+    {
+        // 10 / (7/60 + 3/40)
+        $this->assertSame(52.2, Statistics::make([60, 40])->harmonicMean(1, [7, 3]));
+        $this->assertSame(52.2, Statistics::make([40, 60])->harmonicMean(1, [3, 7]));
+    }
+
     public function test_calculates_harmonic_mean_with_empty_array(): void
     {
         $this->expectException(InvalidDataInputException::class);
@@ -328,6 +335,19 @@ class StatisticTest extends TestCase
         $this->assertEqualsWithDelta(2.0, $s->weightedMedian([1, 1, 1]), 1e-10);
         // Heavy weight on 3 → weighted median is 3
         $this->assertEqualsWithDelta(3.0, $s->weightedMedian([1, 1, 10]), 1e-10);
+    }
+
+    public function test_weighted_median_matches_weights_with_unsorted_data(): void
+    {
+        // Heavy weight on 3
+        $this->assertSame(3.0, Statistics::make([3, 1, 2])->weightedMedian([10, 1, 1]));
+        $this->assertSame(3.0, Statistics::make(["a" => 3, "b" => 1, "c" => 2])->weightedMedian([10, 1, 1]));
+    }
+
+    public function test_weighted_median_matches_weights_after_strip_zeroes(): void
+    {
+        $s = Statistics::make([3, 0, 1, 2])->stripZeroes();
+        $this->assertSame(3.0, $s->weightedMedian([10, 1, 1]));
     }
 
     public function test_sem(): void
@@ -486,5 +506,15 @@ class StatisticTest extends TestCase
         $this->assertSame($expected["chiSquared"], $result["chiSquared"]);
         $this->assertSame($expected["pValue"], $result["pValue"]);
         $this->assertSame($expected["degreesOfFreedom"], $result["degreesOfFreedom"]);
+    }
+
+    public function test_chi_squared_test_matches_expected_counts_with_unsorted_data(): void
+    {
+        // Observed counts equal to the expected ones
+        $result = Statistics::make([50, 20, 30])->chiSquaredTest([50, 20, 30]);
+
+        $this->assertSame(0.0, $result["chiSquared"]);
+        $this->assertSame(1.0, $result["pValue"]);
+        $this->assertSame(2, $result["degreesOfFreedom"]);
     }
 }

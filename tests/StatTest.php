@@ -159,6 +159,77 @@ class StatTest extends TestCase
         Stat::mode([]);
     }
 
+    public function test_calculates_mode_of_floats(): void
+    {
+        $this->assertSame(2.5, Stat::mode([1.2, 1.7, 2.5, 2.5]));
+        $this->assertSame(0.5, Stat::mode([0.5, 0.25, 0.5]));
+        $this->assertSame(4.0, Stat::mode([4.5, 4.0, 3.5, 4.0]));
+        $this->assertNull(Stat::mode([1.1, 1.2, 1.3]));
+    }
+
+    public function test_calculates_mode_of_integers_and_floats(): void
+    {
+        $this->assertSame(2.5, Stat::mode([1, 2.5, 2.5, 3]));
+        $this->assertSame(3, Stat::mode([1.5, 1.2, 3, 3]));
+        // 2.0 and 2 are one value, so it occurs twice.
+        $this->assertEquals(2, Stat::mode([2, 3.5, 2.0]));
+    }
+
+    public function test_calculates_mode_of_floats_that_differ_in_the_last_digit(): void
+    {
+        $this->assertSame(0.3, Stat::mode([0.1 + 0.2, 0.3, 0.3]));
+    }
+
+    public function test_calculates_mode_of_very_large_floats(): void
+    {
+        $this->assertSame(1.0e30, Stat::mode([1.0e30, 2, 1.0e30]));
+        $this->assertSame(INF, Stat::mode([INF, 1.5, INF]));
+        $this->assertSame(0, Stat::mode([INF, 0, INF, 0, 0]));
+    }
+
+    public function test_calculates_mode_of_numbers_and_numeric_strings(): void
+    {
+        $this->assertSame(4, Stat::mode([2.5, "2.5", "2.5", 4, 4, 4]));
+        $this->assertSame("2.5", Stat::mode([2.5, "2.5", "2.5", 2.5, "2.5"]));
+        $this->assertSame(3, Stat::mode([2, "2", 3, 3]));
+        $this->assertSame("10", Stat::mode(["10", "9", "10"]));
+        $this->assertNull(Stat::multimode([2, "2", 2.5, "2.5"]));
+    }
+
+    public function test_calculates_mode_with_the_type_that_comes_first(): void
+    {
+        $this->assertSame(1, Stat::mode([1, 1, 1, true, 2]));
+        $this->assertTrue(Stat::mode([true, 1, 1, 2]));
+        $this->assertSame(2, Stat::mode([2, 2, 2, 2.0, 3]));
+        $this->assertSame(2.0, Stat::mode([2.0, 2, 3]));
+        $this->assertSame([0, 1.0], Stat::multimode([1.0, 0, 1, false]));
+    }
+
+    public function test_calculates_mode_with_any_serialize_precision(): void
+    {
+        $precision = (string) ini_get("serialize_precision");
+        ini_set("serialize_precision", "2");
+        try {
+            $this->assertNull(Stat::mode([1.21, 1.22, 3.0]));
+            $this->assertSame(1.22, Stat::mode([1.21, 1.22, 1.22]));
+        } finally {
+            ini_set("serialize_precision", $precision);
+        }
+    }
+
+    public function test_calculates_mode_of_tied_values(): void
+    {
+        $this->assertSame(1.5, Stat::mode([3, 2.5, 1.5, 3, 2.5, 1.5]));
+        $this->assertSame([-INF, 1.5, 3], Stat::multimode([3, 1.5, -INF, 3, 1.5, -INF]));
+        $this->assertSame(["9", "10"], Stat::multimode(["10", "9", "10", "9"]));
+    }
+
+    public function test_calculates_mode_of_data_with_string_keys(): void
+    {
+        $this->assertSame("red", Stat::mode(["a" => "red", "b" => "blue", "c" => "red"]));
+        $this->assertSame(2.5, Stat::mode(["a" => 2.5, "b" => 1, "c" => 2.5]));
+    }
+
     public function test_calculates_multimode(): void
     {
         $this->assertEquals([3], Stat::multimode([1, 1, 2, 3, 3, 3, 3, 4]));
@@ -170,6 +241,26 @@ class StatTest extends TestCase
         $this->assertEquals("b", $result[0]);
         $this->assertEquals("d", $result[1]);
         $this->assertEquals("f", $result[2]);
+    }
+
+    public function test_calculates_mode_of_booleans(): void
+    {
+        $this->assertTrue(Stat::mode([true, false, true]));
+        $this->assertSame([false, true], Stat::multimode([true, false, true, false]));
+    }
+
+    public function test_calculates_mode_without_values_that_cannot_be_counted(): void
+    {
+        $this->assertSame(2.5, Stat::mode([2.5, null, 2.5, null, null]));
+        $this->assertSame(3, Stat::mode([[3], 3, null, 3]));
+        $this->assertNull(Stat::mode([null, [1, 2]]));
+    }
+
+    public function test_calculates_multimode_of_floats(): void
+    {
+        $this->assertSame([1.5, 2.5], Stat::multimode([2.5, 1.5, 2.0, 2.5, 1.5]));
+        $this->assertSame([-0.5, 3, 7.25], Stat::multimode([7.25, 3, -0.5, 3, 7.25, -0.5, 1]));
+        $this->assertNull(Stat::multimode([0.1, 0.2]));
     }
 
     public function test_calculates_multimode_with_empty_array(): void

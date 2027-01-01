@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 - 2027-01-01
+
+- Fix `Statistics::weightedMedian()`, `Statistics::harmonicMean()`, and `Statistics::chiSquaredTest()` to match weights and expected counts to values in their original input order. (#115) Thanks to @buihdk for the Pull Request.
+- Add reference tests using datasets and results from Python's `statistics` module and SciPy to verify statistical calculations.
+
 ## 1.6.2 - 2026-12-29
 
 - Improve numerical accuracy in `Stat::linearRegression()` and `Stat::rSquared()` for large, closely spaced values such as timestamps. Constant floating-point x values now raise `InvalidDataInputException`. (#114) Thanks to @EnzoLaurenceau for the Pull Request.

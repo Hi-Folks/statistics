@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.2 - WIP
+
+- Fix `Stat::mode()`, `Stat::multimode()`, and `Statistics::mode()` to count floating-point values without converting them to integers. Numeric strings are now counted separately from numbers and retain their string type in results. (#116) Thanks to @buihdk for the Pull Request.
+- Fix `Freq::frequencyTable()` and `Freq::frequencyTableBySize()` to include maximum values at class boundaries. `frequencyTableBySize()` now throws `InvalidDataInputException` for nonpositive sizes or boundaries that cannot advance. (#117) Thanks to @Vedantaware15 for the Pull Request.
+
 ## 1.7.1 - 2027-01-01
 
 - Add regression tests for input ordering, paired observations, weighted calculations, and `stripZeroes()`, including reference datasets from Python and SciPy.

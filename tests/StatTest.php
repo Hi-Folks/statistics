@@ -187,6 +187,43 @@ class StatTest extends TestCase
         $this->assertSame(0, Stat::mode([INF, 0, INF, 0, 0]));
     }
 
+    public function test_calculates_mode_of_numbers_and_numeric_strings(): void
+    {
+        $this->assertSame(4, Stat::mode([2.5, "2.5", "2.5", 4, 4, 4]));
+        $this->assertSame("2.5", Stat::mode([2.5, "2.5", "2.5", 2.5, "2.5"]));
+        $this->assertSame(3, Stat::mode([2, "2", 3, 3]));
+        $this->assertSame("10", Stat::mode(["10", "9", "10"]));
+        $this->assertNull(Stat::multimode([2, "2", 2.5, "2.5"]));
+    }
+
+    public function test_calculates_mode_with_the_type_that_comes_first(): void
+    {
+        $this->assertSame(1, Stat::mode([1, 1, 1, true, 2]));
+        $this->assertTrue(Stat::mode([true, 1, 1, 2]));
+        $this->assertSame(2, Stat::mode([2, 2, 2, 2.0, 3]));
+        $this->assertSame(2.0, Stat::mode([2.0, 2, 3]));
+        $this->assertSame([0, 1.0], Stat::multimode([1.0, 0, 1, false]));
+    }
+
+    public function test_calculates_mode_with_any_serialize_precision(): void
+    {
+        $precision = (string) ini_get("serialize_precision");
+        ini_set("serialize_precision", "2");
+        try {
+            $this->assertNull(Stat::mode([1.21, 1.22, 3.0]));
+            $this->assertSame(1.22, Stat::mode([1.21, 1.22, 1.22]));
+        } finally {
+            ini_set("serialize_precision", $precision);
+        }
+    }
+
+    public function test_calculates_mode_of_tied_values(): void
+    {
+        $this->assertSame(1.5, Stat::mode([3, 2.5, 1.5, 3, 2.5, 1.5]));
+        $this->assertSame([-INF, 1.5, 3], Stat::multimode([3, 1.5, -INF, 3, 1.5, -INF]));
+        $this->assertSame(["9", "10"], Stat::multimode(["10", "9", "10", "9"]));
+    }
+
     public function test_calculates_mode_of_data_with_string_keys(): void
     {
         $this->assertSame("red", Stat::mode(["a" => "red", "b" => "blue", "c" => "red"]));

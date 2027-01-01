@@ -409,8 +409,9 @@ class Stat
     /**
      * Return the most common data point from discrete or nominal data.
      * The mode (when it exists) is the most typical value and serves as a measure of central location.
-     * If there are multiple modes with the same frequency, returns the first one encountered in the data.
+     * If there are multiple modes with the same frequency, returns the smallest one.
      * Integers, floats, strings and booleans are counted. Any other value is left out.
+     * Equal numbers of different types count as one value, returned as it first appears in the data.
      *
      * @param  mixed[]  $data
      * @param  bool  $multimode whether to return all the modes
@@ -423,22 +424,16 @@ class Stat
         if ($data === []) {
             throw new InvalidDataInputException("The data must not be empty.");
         }
-        // A float or a boolean can't be an array key, so count it under a key that stands for it.
         $values = [];
-        foreach ($data as $index => $value) {
-            if (is_int($value) || is_string($value)) {
+        $frequencies = [];
+        foreach ($data as $value) {
+            $key = self::countingKey($value);
+            if ($key === null) {
                 continue;
             }
-            if (is_float($value) || is_bool($value)) {
-                $key = is_float($value) ? self::floatKey($value) : (int) $value;
-                $values[$key] ??= $value;
-                $data[$index] = $key;
-            } else {
-                unset($data[$index]);
-            }
+            $values[$key] ??= $value;
+            $frequencies[$key] = ($frequencies[$key] ?? 0) + 1;
         }
-        $frequencies = array_count_values($data);
-        ksort($frequencies);
         $sameMode = true;
         foreach ($frequencies as $value) {
             if ($value > 1) {
@@ -452,9 +447,13 @@ class Stat
         }
 
         $highestFreq = max($frequencies);
-        $modes = array_map(
-            static fn(int|string $key): mixed => $values[$key] ?? $key,
-            array_keys($frequencies, $highestFreq, true),
+        $modes = [];
+        foreach (array_keys($frequencies, $highestFreq, true) as $key) {
+            $modes[] = $values[$key];
+        }
+        usort(
+            $modes,
+            static fn(mixed $a, mixed $b): int => (is_bool($a) ? (int) $a : $a) <=> (is_bool($b) ? (int) $b : $b),
         );
         if ($multimode) {
             return $modes;
@@ -464,16 +463,27 @@ class Stat
     }
 
     /**
-     * Return the array key that stands for a float when values are counted.
-     * A whole number gets the key of its integer, so 2.0 and 2 count as one value.
+     * Return the array key that stands for a value when values are counted, or null if it can't be counted.
+     * Numbers and booleans that are equal share a key, so 2.0 counts with 2 and true counts with 1.
+     * A string never shares a key with a number.
      */
-    private static function floatKey(float $value): int|string
+    private static function countingKey(mixed $value): int|string|null
     {
+        if (is_string($value)) {
+            return "s" . $value;
+        }
+        if (is_int($value) || is_bool($value)) {
+            return (int) $value;
+        }
+        if (!is_float($value)) {
+            return null;
+        }
         if ($value >= PHP_INT_MIN && $value < PHP_INT_MAX && floor($value) === $value) {
             return (int) $value;
         }
 
-        return var_export($value, true);
+        // The 8 bytes of the float, since its text depends on the precision setting.
+        return "f" . pack("E", $value);
     }
 
     /**

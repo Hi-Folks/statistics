@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 - WIP
+
+- Add regression tests for input ordering, paired observations, weighted calculations, and `stripZeroes()`, including reference datasets from Python and SciPy.
+- Update the Rector configuration to use PHP sets based on `composer.json` and remove deprecated and duplicate rules.
+
 ## 1.7.0 - 2027-01-01
 
 - Fix `Statistics::weightedMedian()`, `Statistics::harmonicMean()`, and `Statistics::chiSquaredTest()` to match weights and expected counts to values in their original input order. (#115) Thanks to @buihdk for the Pull Request.

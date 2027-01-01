@@ -504,7 +504,7 @@ class Stat
      * Return the quantiles of the data.
      *
      * @param  mixed[]  $data
-     * @param  int  $n number of quantiles
+     * @param  int  $n number of intervals; 1 returns no cut points
      * @param  int|null  $round whether to round the result
      * @param  string  $method 'exclusive' (default) or 'inclusive'
      * @return mixed[] array of quantiles
@@ -520,7 +520,7 @@ class Stat
         $count = self::count($data);
         if ($count < 2 || $n < 1) {
             throw new InvalidDataInputException(
-                "The size of the data must be greater than 2 and the number of quantiles must be greater than 1.",
+                "The data must contain at least 2 elements and the number of intervals must be at least 1.",
             );
         }
 
@@ -528,6 +528,10 @@ class Stat
             throw new InvalidDataInputException(
                 "Invalid method '{$method}'. Must be 'exclusive' or 'inclusive'.",
             );
+        }
+
+        if ($n === 1) {
+            return [];
         }
 
         sort($data);

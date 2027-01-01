@@ -305,6 +305,7 @@ round(Stat::medianGrouped($data, 10), 1);
 
 #### Stat::quantiles( array $data, $n=4, $round=null, $method='exclusive'  )
 Divide data into n continuous intervals with equal probability. Returns a list of n - 1 cut points separating the intervals.
+The data must contain at least two values. When `n` is 1, the result is an empty array because no cut points are needed.
 Set n to 4 for quartiles (the default). Set n to 10 for deciles. Set n to 100 for percentiles which gives the 99 cut points that separate data into 100 equal-sized groups.
 
 The `$method` parameter controls the interpolation method:

@@ -549,6 +549,26 @@ class StatTest extends TestCase
         Stat::quantiles([1, 2, 3], 0);
     }
 
+    public function test_quantiles_with_one_interval_returns_no_cut_points(): void
+    {
+        // Python statistics.quantiles(..., n=1) returns an empty list for both methods.
+        $this->assertSame([], Stat::quantiles([1, 2, 3, 4], 1));
+        $this->assertSame([], Stat::quantiles([4, 2, 1, 3], 1, method: "inclusive"));
+        $this->assertSame([], Stat::quantiles([2, 1], 1, round: 2));
+    }
+
+    public function test_quantiles_with_one_interval_still_validates_method(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Stat::quantiles([1, 2, 3, 4], 1, method: "invalid");
+    }
+
+    public function test_quantiles_with_one_interval_still_requires_two_values(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Stat::quantiles([1], 1);
+    }
+
     public function test_calculates_quantiles_inclusive(): void
     {
         $q = Stat::quantiles([1, 2, 3, 4, 5], method: "inclusive");

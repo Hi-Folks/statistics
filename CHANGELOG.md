@@ -2,6 +2,7 @@
 
 ## 1.7.2 - WIP
 
+- Fix `Stat::quantiles()` with `n=1` to return no cut points for both methods, consistent with Python. (#118) Thanks to @muhammadrauf786 for reporting the issue.
 - Fix `Stat::mode()`, `Stat::multimode()`, and `Statistics::mode()` to count floating-point values without converting them to integers. Numeric strings are now counted separately from numbers and retain their string type in results. (#116) Thanks to @buihdk for the Pull Request.
 - Fix `Freq::frequencyTable()` and `Freq::frequencyTableBySize()` to include maximum values at class boundaries. `frequencyTableBySize()` now throws `InvalidDataInputException` for nonpositive sizes or boundaries that cannot advance. (#117) Thanks to @Vedantaware15 for the Pull Request.
 

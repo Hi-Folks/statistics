@@ -76,6 +76,12 @@ class StatisticTest extends TestCase
         $this->assertEquals(6, $s->range());
     }
 
+    public function test_can_calculate_mode_of_floats(): void
+    {
+        $this->assertSame(2.5, Statistics::make([2.5, 1.2, 2.5, 1.7])->mode());
+        $this->assertSame(2.5, Statistics::make([0, 2.5, 0.0, 2.5, 0])->stripZeroes()->mode());
+    }
+
     public function test_can_strip_zeros(): void
     {
         $s = Statistics::make(

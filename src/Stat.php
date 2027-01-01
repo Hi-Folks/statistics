@@ -410,6 +410,7 @@ class Stat
      * Return the most common data point from discrete or nominal data.
      * The mode (when it exists) is the most typical value and serves as a measure of central location.
      * If there are multiple modes with the same frequency, returns the first one encountered in the data.
+     * Integers, floats, strings and booleans are counted. Any other value is left out.
      *
      * @param  mixed[]  $data
      * @param  bool  $multimode whether to return all the modes
@@ -419,10 +420,25 @@ class Stat
      */
     public static function mode(array $data, bool $multimode = false): mixed
     {
-        $frequencies = Freq::frequencies($data);
-        if ($frequencies === []) {
+        if ($data === []) {
             throw new InvalidDataInputException("The data must not be empty.");
         }
+        // A float or a boolean can't be an array key, so count it under a key that stands for it.
+        $values = [];
+        foreach ($data as $index => $value) {
+            if (is_int($value) || is_string($value)) {
+                continue;
+            }
+            if (is_float($value) || is_bool($value)) {
+                $key = is_float($value) ? self::floatKey($value) : (int) $value;
+                $values[$key] ??= $value;
+                $data[$index] = $key;
+            } else {
+                unset($data[$index]);
+            }
+        }
+        $frequencies = array_count_values($data);
+        ksort($frequencies);
         $sameMode = true;
         foreach ($frequencies as $value) {
             if ($value > 1) {
@@ -436,12 +452,28 @@ class Stat
         }
 
         $highestFreq = max($frequencies);
-        $modes = array_keys($frequencies, $highestFreq, true);
+        $modes = array_map(
+            static fn(int|string $key): mixed => $values[$key] ?? $key,
+            array_keys($frequencies, $highestFreq, true),
+        );
         if ($multimode) {
             return $modes;
         }
 
         return $modes[0];
+    }
+
+    /**
+     * Return the array key that stands for a float when values are counted.
+     * A whole number gets the key of its integer, so 2.0 and 2 count as one value.
+     */
+    private static function floatKey(float $value): int|string
+    {
+        if ($value >= PHP_INT_MIN && $value < PHP_INT_MAX && floor($value) === $value) {
+            return (int) $value;
+        }
+
+        return var_export($value, true);
     }
 
     /**

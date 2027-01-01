@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.7.2 - WIP
+## 1.7.2 - 2027-01-02
 
 - Fix `Stat::quantiles()` with `n=1` to return no cut points for both methods, consistent with Python. (#118) Thanks to @muhammadrauf786 for reporting the issue.
 - Fix `Stat::mode()`, `Stat::multimode()`, and `Statistics::mode()` to count floating-point values without converting them to integers. Numeric strings are now counted separately from numbers and retain their string type in results. (#116) Thanks to @buihdk for the Pull Request.

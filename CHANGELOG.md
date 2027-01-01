@@ -1,10 +1,11 @@
 # Changelog
 
-## 1.7.1 - WIP
+## 1.7.1 - 2027-01-01
 
 - Add regression tests for input ordering, paired observations, weighted calculations, and `stripZeroes()`, including reference datasets from Python and SciPy.
 - Update the Rector configuration to use PHP sets based on `composer.json` and remove deprecated and duplicate rules.
 - Upgrade Mago from 1.65.1 to 1.74.1 while targeting PHP 8.2.
+- Add statistical reference tests using SciPy datasets with fractional, negative, and very large values.
 
 ## 1.7.0 - 2027-01-01
 

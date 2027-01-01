@@ -113,13 +113,14 @@ class Freq
             return $result;
         }
         $min = floor((float) min($data));
-        $max = ceil((float) max($data));
+        $max = max($data);
         //$limit = ceil(($max - $min) / $category);
 
         sort($data);
         $rangeLow = $min;
         $rangeHigh = $rangeLow;
-        while ($rangeHigh < $max) {
+        // The upper limit of a class is exclusive, so the maximum needs one more class when it is equal to it.
+        while ($rangeHigh <= $max) {
             $count = 0;
             $rangeHigh = $rangeLow + $chunkSize;
             foreach ($data as $number) {
@@ -164,10 +165,12 @@ class Freq
         for ($i = 0; $i < $category; $i++) {
             $count = 0;
             $rangeHigh = $rangeLow + $limit;
+            // The last class includes its upper limit, which can be the maximum.
+            $isLast = ($i + 1) >= $category;
             foreach ($data as $number) {
                 if (
                     $number >= $rangeLow
-                    && $number < $rangeHigh
+                    && ($number < $rangeHigh || $isLast && $number == $rangeHigh)
                 ) {
                     $count++;
 

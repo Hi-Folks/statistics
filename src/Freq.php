@@ -2,6 +2,7 @@
 
 namespace HiFolks\Statistics;
 
+use HiFolks\Statistics\Exception\InvalidDataInputException;
 use HiFolks\Statistics\Utils\Math;
 
 class Freq
@@ -105,23 +106,31 @@ class Freq
     /**
      * @param  mixed[]  $data
      * @return int[]
+     * @throws InvalidDataInputException If the class size is nonpositive or cannot advance the boundary.
      */
     public static function frequencyTableBySize(array $data, int $chunkSize = 1): array
     {
+        if ($chunkSize <= 0) {
+            throw new InvalidDataInputException("Class size must be positive.");
+        }
         $result = [];
         if ($data === []) {
             return $result;
         }
         $min = floor((float) min($data));
-        $max = ceil((float) max($data));
+        $max = max($data);
         //$limit = ceil(($max - $min) / $category);
 
         sort($data);
         $rangeLow = $min;
         $rangeHigh = $rangeLow;
-        while ($rangeHigh < $max) {
+        // The upper limit of a class is exclusive, so the maximum needs one more class when it is equal to it.
+        while ($rangeHigh <= $max) {
             $count = 0;
             $rangeHigh = $rangeLow + $chunkSize;
+            if ($rangeHigh <= $rangeLow) {
+                throw new InvalidDataInputException("Class size is too small to advance the boundary.");
+            }
             foreach ($data as $number) {
                 if (
                     $number >= $rangeLow
@@ -164,10 +173,12 @@ class Freq
         for ($i = 0; $i < $category; $i++) {
             $count = 0;
             $rangeHigh = $rangeLow + $limit;
+            // The last class includes its upper limit, which can be the maximum.
+            $isLast = ($i + 1) >= $category;
             foreach ($data as $number) {
                 if (
                     $number >= $rangeLow
-                    && $number < $rangeHigh
+                    && ($number < $rangeHigh || $isLast && $number == $rangeHigh)
                 ) {
                     $count++;
 

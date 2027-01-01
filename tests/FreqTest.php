@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace HiFolks\Statistics\Tests;
 
+use HiFolks\Statistics\Exception\InvalidDataInputException;
 use HiFolks\Statistics\Freq;
 use PHPUnit\Framework\TestCase;
 
@@ -190,6 +191,66 @@ class FreqTest extends TestCase
         $this->assertCount(3, $table);
         $this->assertEquals([1 => 13, 9 => 20, 17 => 5], $table);
         $this->assertEquals(count($data), array_sum($table));
+    }
+
+    public function test_frequency_table_counts_the_maximum(): void
+    {
+        // The last class ends exactly at the maximum
+        $this->assertEquals([1 => 3, 4 => 3, 7 => 4], Freq::frequencyTable(range(1, 10), 3));
+        $this->assertEquals([1 => 10], Freq::frequencyTable(range(1, 10), 1));
+        $this->assertEquals([0 => 1, 1 => 2], Freq::frequencyTable([0.5, 1.5, 2], 2));
+        $this->assertEquals([2 => 3], Freq::frequencyTable([2, 2, 2]));
+
+        for ($category = 1; $category <= 12; $category++) {
+            $this->assertEquals(10, array_sum(Freq::frequencyTable(range(1, 10), $category)));
+        }
+    }
+
+    public function test_frequency_table_by_size_counts_the_maximum(): void
+    {
+        $this->assertEquals([1 => 1, 2 => 1, 3 => 1], Freq::frequencyTableBySize([1, 2, 3], 1));
+        $this->assertEquals([1 => 3, 4 => 3, 7 => 3, 10 => 1], Freq::frequencyTableBySize(range(1, 10), 3));
+        $this->assertEquals([0 => 1, 1 => 1], Freq::frequencyTableBySize([0.5, 1.5], 1));
+        $this->assertEquals([2 => 3], Freq::frequencyTableBySize([2, 2, 2]));
+
+        for ($size = 1; $size <= 12; $size++) {
+            $this->assertEquals(10, array_sum(Freq::frequencyTableBySize(range(1, 10), $size)));
+        }
+    }
+
+    public function test_frequency_table_by_size_rejects_zero_size(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Freq::frequencyTableBySize([2, 2], 0);
+    }
+
+    public function test_frequency_table_by_size_rejects_negative_size(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Freq::frequencyTableBySize([2, 2], -1);
+    }
+
+    public function test_frequency_table_by_size_rejects_non_advancing_boundary(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Freq::frequencyTableBySize([10000000000000000, 10000000000000000], 1);
+    }
+
+    public function test_frequency_table_by_size_checks_each_boundary(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Freq::frequencyTableBySize([9007199254740991, 9007199254740992], 1);
+    }
+
+    public function test_frequency_table_by_size_accepts_advancing_large_boundary(): void
+    {
+        $this->assertSame(2, array_sum(Freq::frequencyTableBySize([10000000000000000, 10000000000000000], 2)));
+    }
+
+    public function test_frequency_table_by_size_rejects_invalid_size_for_empty_array(): void
+    {
+        $this->expectException(InvalidDataInputException::class);
+        Freq::frequencyTableBySize([], 0);
     }
 
     public function test_frequency_table_with_empty_array(): void

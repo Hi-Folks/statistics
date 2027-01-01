@@ -30,6 +30,8 @@ class SampleSizeTwoProportionsTest extends TestCase
         // statsmodels 0.15.0 power_proportions_2indep, ratio=1; SciPy 1.18.1
         // brentq solves the requested power, then the result is rounded up.
         return [
+            "article 20 versus 30 percent" => [0.20, 0.30, 0.05, 0.8, Alternative::TwoSided, 294],
+            "article 20 versus 25 percent" => [0.20, 0.25, 0.05, 0.8, Alternative::TwoSided, 1094],
             "30 versus 45 percent" => [0.30, 0.45, 0.05, 0.8, Alternative::TwoSided, 163],
             "13 versus 15 percent" => [0.13, 0.15, 0.05, 0.8, Alternative::TwoSided, 4724],
             "greater" => [0.45, 0.30, 0.05, 0.8, Alternative::Greater, 128],

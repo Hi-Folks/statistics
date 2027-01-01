@@ -32,6 +32,11 @@ class ProportionConfidenceIntervalTest extends TestCase
         // statsmodels 0.15.0: proportion_confint(count, nobs, alpha=1-confidence, method="wilson").
         // Bounds are compared with a 1e-8 tolerance for the normal quantile approximation.
         return [
+            // Article examples verified with SciPy 1.18.1 binomtest(...).proportion_ci(method="wilson").
+            "article A 100 visitors" => [20, 100, 0.95, 0.1333669333310325, 0.2888291655931589],
+            "article B 100 visitors" => [30, 100, 0.95, 0.21894885294932764, 0.39584854633346667],
+            "article A 1000 visitors" => [200, 1000, 0.95, 0.1763770904431985, 0.2259189646481346],
+            "article B 1000 visitors" => [300, 1000, 0.95, 0.27240684247700486, 0.32912386091721724],
             "Newcombe example" => [81, 263, 0.95, 0.2552885198782742, 0.36620957698280004],
             "moderate proportion" => [47, 144, 0.95, 0.2551827608461685, 0.4066171131618304],
             "rare outcome" => [2, 218, 0.95, 0.002519543335412636, 0.03282758637775821],

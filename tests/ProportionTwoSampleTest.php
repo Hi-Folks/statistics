@@ -41,6 +41,19 @@ class ProportionTwoSampleTest extends TestCase
         // scipy 1.18.1 fisher_exact; statsmodels 0.15.0 proportions_ztest and
         // confint_proportions_2indep(method="newcomb", compare="diff").
         return [
+            // Article example: the pooled z-test p-value also matches SciPy's
+            // chi2_contingency([[30, 70], [20, 80]], correction=False).
+            "article two-sided" => [
+                30,
+                100,
+                20,
+                100,
+                "z-test",
+                Alternative::TwoSided,
+                0.10247043485974945,
+                -0.020249362153013428,
+                0.21673435401778593,
+            ],
             "z two-sided" => [
                 26,
                 201,

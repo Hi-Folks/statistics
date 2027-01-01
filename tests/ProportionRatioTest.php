@@ -40,6 +40,8 @@ class ProportionRatioTest extends TestCase
         // statsmodels 0.15.0 confint_proportions_2indep: log risk / logit odds.
         // For zero-cell correction, 0.5 is added to each cell before the reference call.
         return [
+            // SciPy 1.18.1 test_relative_risk_confidence_interval, log-Wald interval.
+            "scipy risk ratio" => ["risk", 16, 128, 24, 256, false, 4 / 3, 0.7347317169675995, 2.4196284667212407],
             "risk ratio" => ["risk", 30, 100, 20, 100, false, 1.5, 0.9159608293223658, 2.4564369217235686],
             "odds ratio" => [
                 "odds",

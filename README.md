@@ -1489,6 +1489,7 @@ Array
 
 If you want to create a frequency table based on class (ranges of values) you can use frequencyTableBySize.
 The first parameter is the array, and the second one is the size of classes.
+The class size must be a positive integer. If it is nonpositive or too small to advance a class boundary at floating-point precision, `InvalidDataInputException` is thrown.
 
 Calculate the frequency table with classes. Each group size is 4
 ```php
